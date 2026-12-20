@@ -1,19 +1,65 @@
 import { useState } from 'react'
-import Slider from '@mui/material/Slider'
-import { Pause, Play, Square, Volume2 } from 'lucide-react'
 import { AsciiSpiral, type VoicePhase } from '@/components/AsciiSpiral'
 import { cn } from '@/lib/utils'
 
-const LABELS: Record<VoicePhase, string> = {
-  listening: 'dinliyor',
-  paused: 'duraklatıldı',
-  stopped: 'bekliyor',
+const PROMPT_TEXT: Record<VoicePhase, string> = {
+  listening: 'Dinliyorum...',
+  paused: 'Duraklatıldı...',
+  stopped: 'Beklemede...',
 }
 
 const STATE_LABEL: Record<VoicePhase, string> = {
-  listening: 'dinliyor',
-  paused: 'duraklatıldı',
-  stopped: 'bekliyor',
+  listening: 'Dinliyor',
+  paused: 'Duraklatıldı',
+  stopped: 'Bekliyor',
+}
+
+const SHORTCUTS = [
+  { key: 'Tab', label: 'orkestratör' },
+  { key: 'Ctrl+E', label: 'efor' },
+  { key: '/', label: 'komutlar' },
+  { key: 'F2', label: 'metrik' },
+  { key: 'Esc', label: 'sohbet' },
+] as const
+
+const AMP_MIN = 30
+const AMP_MAX = 140
+
+/**
+ * Olnoz sesli modun iki gözlü yüzü: sol göz uzun, sağ göz kısa.
+ * Dinlerken doğal göz kırpar; duraklatıldığında/beklemede sakinleşir.
+ */
+function OlnozEyes({ phase }: { phase: VoicePhase }) {
+  const active = phase === 'listening'
+  const paused = phase === 'paused'
+
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-[18px] items-end justify-center gap-[4px]"
+    >
+      <span
+        className={cn(
+          'w-[6px] rounded-full bg-white transition-all duration-200',
+          active
+            ? 'olnoz-eye h-[17px]'
+            : paused
+              ? 'h-[8px] opacity-85'
+              : 'h-[6px] opacity-55',
+        )}
+      />
+      <span
+        className={cn(
+          'w-[6px] rounded-full bg-white transition-all duration-200',
+          active
+            ? 'olnoz-eye h-[10px]'
+            : paused
+              ? 'h-[8px] opacity-85'
+              : 'h-[6px] opacity-55',
+        )}
+      />
+    </span>
+  )
 }
 
 export function VoiceSection() {
@@ -24,172 +70,222 @@ export function VoiceSection() {
     setPhase((prev) => (prev === 'listening' ? 'paused' : 'listening'))
   }
 
+  const handleStopOrStart = () => {
+    setPhase((prev) => (prev === 'stopped' ? 'listening' : 'stopped'))
+  }
+
   const listening = phase === 'listening'
+  const fillPct = ((amplitude - AMP_MIN) / (AMP_MAX - AMP_MIN)) * 100
 
   return (
     <section
       id="ses"
-      className="relative isolate scroll-mt-20 overflow-hidden bg-void text-cream"
+      className="relative isolate scroll-mt-16 overflow-hidden bg-void text-cream"
     >
-      {/* bölüm başlığı */}
-      <div className="relative z-10 mx-auto max-w-[1280px] px-4 pt-24 text-center sm:px-6 sm:pt-32">
-        <p className="font-mono text-[10.5px] font-medium tracking-[0.2em] text-rust-bright uppercase">
-          004 — Sesli Kabuk
-        </p>
-        <h2 className="mx-auto mt-5 max-w-3xl text-[clamp(2.1rem,5vw,4.1rem)] leading-[1.02] font-medium tracking-[-0.045em] text-balance text-cream">
-          Ekranı bırak, <span className="text-cream/35">sesle devam et.</span>
-        </h2>
-        <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-pretty text-cream/50 sm:text-[16px]">
-          <span className="font-mono text-[13px] text-cream/70">olnoz talk</span>{' '}
-          mikrofonu dinler, Whisper yerelde metne döker, yanıt sesli okunur.
-          Sarmal, konuşma ritmiyle akar; alttaki cam kontroller gerçek sesli
-          modun panelidir.
-        </p>
+      {/* Sol hizalı, mimari oranlı bölüm başlığı */}
+      <div className="relative z-10 mx-auto max-w-[1280px] px-4 pt-14 pb-9 sm:px-6 sm:pt-20 sm:pb-12">
+        <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <p className="font-mono text-[12px] font-medium text-rust-bright">
+              02 · Sesli kabuk
+            </p>
+            <h2 className="mt-2.5 text-[clamp(1.9rem,4.4vw,3.45rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-balance text-cream sm:mt-3">
+              Ekranı bırak, sesle devam et.
+            </h2>
+          </div>
+          <p className="max-w-md text-[15px] leading-relaxed text-cream/82 md:pb-1">
+            <code className="font-mono text-[13.5px] font-medium text-cream">
+              olnoz talk
+            </code>{' '}
+            mikrofonu dinler, Whisper yerelde metne döker, yanıt sesli okunur.
+            Sarmal konuşma ritmiyle akar; ortadaki kontrol çubuğu gerçek sesli
+            modun arayüzüdür.
+          </p>
+        </div>
       </div>
 
-      {/* sarmal sahnesi */}
-      <div className="relative mt-10 sm:mt-12">
-        <div className="relative z-10 mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-4 font-mono text-[10px] tracking-[0.16em] text-cream/45 uppercase sm:px-6">
-          <span className="flex items-center gap-2">
-            <span className="text-rust-bright">◇</span> olnoz ses{' '}
-            <span className="text-rust-bright">[canlı]</span>
-            <span className="hidden text-cream/25 sm:inline">· efor:auto</span>
-          </span>
-          <span className="flex items-center gap-2">
-            <span
-              className={cn(
-                'size-1.5 rounded-full transition-colors',
-                phase === 'listening'
-                  ? 'bg-[#6fbf8f]'
-                  : phase === 'paused'
-                    ? 'bg-amber-400/80'
-                    : 'bg-cream/30',
-              )}
-            />
-            {STATE_LABEL[phase]}
-          </span>
+      {/* Sarmal sahnesi: ince çizgilerle çerçevelenmiş odak alanı */}
+      <div className="relative border-y border-white/[0.1]">
+        {/* İnce sahne üst şeridi */}
+        <div className="border-b border-white/[0.08]">
+          <div className="mx-auto flex h-11 max-w-[1280px] items-center justify-between gap-4 px-4 font-mono text-[12px] font-medium text-cream/75 sm:px-6">
+            <span className="flex items-center gap-2.5">
+              <span className="text-cream">olnoz talk</span>
+              <span aria-hidden="true" className="hidden text-white/30 sm:inline">
+                /
+              </span>
+              <span className="hidden text-cream/70 sm:inline">
+                whisper.cpp → yerel TTS
+              </span>
+            </span>
+            <span className="tabular-nums text-cream/90">
+              Durum: {STATE_LABEL[phase]}
+            </span>
+          </div>
         </div>
 
-        <div className="relative h-[430px] w-full sm:h-[500px] lg:h-[540px]">
+        {/* Sarmal tuvali + gerçek Olnoz ses kontrolü */}
+        <div className="relative h-[360px] w-full sm:h-[460px] lg:h-[500px]">
           <AsciiSpiral
             phase={phase}
             amplitude={amplitude}
             className="absolute inset-0 h-full w-full"
           />
 
-          {/* kenar sönümleri: sarmal karanlığa karışsın */}
+          {/* Kenar sönümleri */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(72%_86%_at_50%_50%,transparent_36%,rgba(7,7,6,0.86)_100%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(72%_86%_at_50%_50%,transparent_36%,rgba(10,10,9,0.88)_100%)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-void to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-void to-transparent"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-void to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-void to-transparent"
           />
 
-          {/* cam kontroller */}
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-5 px-4">
-            <div className="flex items-center gap-3 sm:gap-4">
+          {/* Gerçek Olnoz sesli kontrol çubuğu */}
+          <div className="absolute inset-0 z-10 flex items-center justify-center px-4">
+            <div className="flex w-full max-w-[356px] items-center justify-center gap-2.5 sm:w-auto sm:max-w-none sm:gap-3">
               <button
                 type="button"
                 onClick={toggleMain}
                 aria-label={
                   phase === 'listening'
-                    ? 'Sesi duraklat'
+                    ? 'Dinlemeyi duraklat'
                     : phase === 'paused'
-                      ? 'Sese devam et'
+                      ? 'Dinlemeye devam et'
                       : 'Dinlemeyi başlat'
                 }
-                className="glass grid size-16 shrink-0 place-items-center rounded-full text-cream transition duration-200 hover:brightness-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust-bright"
+                aria-pressed={listening}
+                className="voice-surface grid size-[52px] shrink-0 place-items-center rounded-full text-white transition duration-150 hover:bg-[#1a1c20]/95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust-bright sm:size-[58px]"
               >
-                {phase === 'listening' ? (
-                  <Pause className="size-6 fill-current" />
-                ) : (
-                  <Play className="size-6 translate-x-[1px] fill-current" />
-                )}
+                <OlnozEyes phase={phase} />
               </button>
 
-              <div className="glass flex h-16 items-center gap-3 rounded-full pr-2.5 pl-5 sm:gap-4 sm:pl-6 sm:pr-3">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'flex h-5 items-center gap-[3px]',
-                    !listening && 'eq-idle',
-                  )}
-                >
-                  {[10, 19, 14, 20, 9].map((bar, i) => (
+              <div className="voice-surface flex h-[52px] min-w-0 flex-1 items-center justify-between gap-3 rounded-full pr-2 pl-4 sm:h-[58px] sm:flex-none sm:min-w-[380px] sm:pr-2.5 sm:pl-6">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'flex h-[22px] shrink-0 items-center gap-[2.5px]',
+                      !listening && 'eq-idle',
+                    )}
+                  >
+                    {[7, 14, 21, 14, 7].map((bar, i) => (
+                      <span
+                        key={i}
+                        className="eq-bar w-[2px] rounded-full bg-white/95"
+                        style={{ height: bar }}
+                      />
+                    ))}
+                  </span>
+
+                  <span className="flex truncate items-center text-[15px] font-medium tracking-[-0.01em] whitespace-nowrap text-[#d0d3da] sm:text-[15.5px]">
                     <span
-                      key={i}
-                      className="eq-bar w-[2.5px] rounded-full bg-cream"
-                      style={{ height: bar }}
+                      aria-hidden="true"
+                      className={cn(
+                        'mr-[3px] inline-block h-[18px] w-[1.5px] shrink-0 rounded-full bg-white transition-opacity',
+                        listening ? 'voice-caret opacity-100' : 'opacity-0',
+                      )}
                     />
-                  ))}
-                </span>
-                <span className="min-w-[9.8rem] text-[15px] font-normal tracking-[-0.01em] whitespace-nowrap text-cream sm:min-w-[11.4rem] sm:text-[17px]">
-                  olnoz ses · {LABELS[phase]}
-                </span>
+                    {PROMPT_TEXT[phase]}
+                  </span>
+                </div>
+
                 <button
                   type="button"
-                  onClick={() => setPhase('stopped')}
-                  aria-label="Sesi durdur"
-                  className="grid size-11 shrink-0 place-items-center rounded-full bg-black/30 text-cream ring-1 ring-white/10 transition duration-200 hover:bg-black/50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-bright"
+                  onClick={handleStopOrStart}
+                  aria-label={
+                    phase === 'stopped' ? 'Dinlemeyi başlat' : 'Sesi durdur'
+                  }
+                  className="grid size-[38px] shrink-0 place-items-center rounded-full bg-[#24262b] text-white ring-1 ring-white/[0.18] transition duration-150 hover:bg-[#30333a] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-bright sm:size-[42px]"
                 >
-                  <Square className="size-3.5 fill-current" />
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'block size-[11px] rounded-[2px] bg-white transition-transform duration-150',
+                      phase === 'stopped' && 'scale-90 opacity-65',
+                    )}
+                  />
                 </button>
               </div>
-            </div>
-
-            {/* MUI Slider: sarmalın açılımı */}
-            <div className="glass flex h-11 items-center gap-3 rounded-full pr-4 pl-4 text-cream/65">
-              <Volume2 className="size-3.5 shrink-0" aria-hidden="true" />
-              <Slider
-                value={amplitude}
-                onChange={(_, value) =>
-                  setAmplitude(Array.isArray(value) ? value[0] : value)
-                }
-                min={30}
-                max={140}
-                step={1}
-                getAriaLabel={() => 'Sarmal açılımı'}
-                getAriaValueText={(value) => `%${value}`}
-                sx={{
-                  width: 132,
-                  color: '#e2703f',
-                  padding: '10px 0',
-                  '& .MuiSlider-rail': {
-                    opacity: 1,
-                    backgroundColor: 'rgba(255,255,255,0.16)',
-                  },
-                  '& .MuiSlider-track': {
-                    border: 0,
-                    backgroundColor: '#e2703f',
-                  },
-                  '& .MuiSlider-thumb': {
-                    width: 12,
-                    height: 12,
-                    backgroundColor: '#f4f1e9',
-                    border: '2px solid #e2703f',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.55)',
-                    '&:hover, &.Mui-focusVisible': {
-                      boxShadow: '0 0 0 6px rgba(226,112,63,0.24)',
-                    },
-                  },
-                }}
-              />
-              <span className="w-9 text-right font-mono text-[10px] tracking-[0.08em] text-cream/45 tabular-nums">
-                {amplitude}%
-              </span>
             </div>
           </div>
         </div>
 
-        <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col items-center gap-2 px-4 pb-24 text-center font-mono text-[10px] tracking-[0.16em] text-cream/30 uppercase sm:flex-row sm:justify-between sm:px-6 sm:pb-28 sm:text-left">
-          <span>Tab orkestratör · Ctrl+E efor · / komutlar · F2 metrik · Esc sohbet</span>
-          <span className="hidden sm:inline">vad · whisper.cpp → yerel TTS</span>
+        {/* Alt konsol şeridi: klavye kısayolları + donanım hassasiyetinde genlik fader'ı */}
+        <div className="border-t border-white/[0.08] bg-[#0d0d0c]">
+          <div className="mx-auto flex max-w-[1280px] flex-col gap-3.5 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[12px] font-medium text-cream/75 sm:gap-x-5">
+              {SHORTCUTS.map((s) => (
+                <span key={s.key} className="inline-flex items-center gap-1.5">
+                  <kbd className="rounded border border-white/18 bg-white/[0.06] px-1.5 py-0.5 text-[11px] font-medium text-cream/95">
+                    {s.key}
+                  </kbd>
+                  <span>{s.label}</span>
+                </span>
+              ))}
+            </div>
+
+            {/* Donanım tipi hassas genlik fader'ı */}
+            <div className="flex items-center gap-3.5 border-t border-white/[0.08] pt-3 lg:border-t-0 lg:pt-0">
+              <label
+                htmlFor="spiral-amplitude"
+                className="font-mono text-[12px] font-medium whitespace-nowrap text-cream/82"
+              >
+                Sarmal genliği
+              </label>
+
+              <div className="relative flex min-w-0 flex-1 items-center sm:w-48 sm:flex-none">
+                {/* Hassas cetvel çizgileri */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 flex items-center justify-between"
+                >
+                  {Array.from({ length: 11 }).map((_, idx) => (
+                    <span
+                      key={idx}
+                      className={cn(
+                        'w-px bg-white/20',
+                        idx % 5 === 0 ? 'h-2.5 bg-white/35' : 'h-1.5',
+                      )}
+                    />
+                  ))}
+                </div>
+
+                {/* İnce 1px taban rayı + aktif kısım */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 h-[2px] bg-white/20"
+                >
+                  <div
+                    className="h-full bg-cream/85"
+                    style={{ width: `${fillPct}%` }}
+                  />
+                </div>
+
+                <input
+                  id="spiral-amplitude"
+                  type="range"
+                  min={AMP_MIN}
+                  max={AMP_MAX}
+                  step={1}
+                  value={amplitude}
+                  onChange={(e) => setAmplitude(Number(e.target.value))}
+                  aria-label="Sarmal açılımı"
+                  aria-valuetext={`%${amplitude}`}
+                  className="precision-fader relative z-10 h-9 w-full sm:h-6"
+                />
+              </div>
+
+              <span className="w-11 shrink-0 text-right font-mono text-[12.5px] font-medium tabular-nums text-cream/92">
+                {amplitude}%
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

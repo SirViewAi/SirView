@@ -5,8 +5,8 @@ import { GITHUB_URL, NAV, OLNOZ_VERSION } from '@/lib/content'
 
 export function SiteFooter() {
   return (
-    <footer className="relative border-t border-white/[0.08] bg-[#0b0b0a] text-cream">
-      <div className="mx-auto max-w-[1280px] px-4 pt-14 pb-8 sm:px-6 sm:pt-16">
+    <footer className="relative border-t border-white/[0.1] bg-void text-cream">
+      <div className="mx-auto max-w-[1280px] px-4 pt-12 pb-8 sm:px-6 sm:pt-16">
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="max-w-xs">
             <a
@@ -16,27 +16,31 @@ export function SiteFooter() {
             >
               <Logo className="text-cream" markClassName="text-rust-bright" />
             </a>
-            <p className="mt-4 text-[13.5px] leading-relaxed text-cream/45">
+            <p className="mt-4 text-[14px] leading-relaxed text-cream/78">
               AI engineering collective: kuantizasyon araştırması, GGUF byte
               cerrahisi, açık kaynak AI araçları.
             </p>
-            <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[10px] tracking-[0.12em] text-cream/50 uppercase">
+            <p className="mt-4 inline-flex items-center gap-2 font-mono text-[12px] font-medium text-cream/78">
               <OlnozMark className="h-3 w-auto" />
-              Olnoz {OLNOZ_VERSION} · Apache-2.0
+              <span>Olnoz {OLNOZ_VERSION}</span>
+              <span aria-hidden="true" className="text-white/35">
+                ·
+              </span>
+              <span>Apache-2.0</span>
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-3 sm:gap-10">
             <div>
-              <p className="font-mono text-[10px] tracking-[0.18em] text-cream/30 uppercase">
+              <p className="font-mono text-[12px] font-medium text-cream/68">
                 Sayfa
               </p>
-              <ul className="mt-4 space-y-2.5 text-[13.5px]">
+              <ul className="mt-3.5 space-y-2.5 text-[14px] font-medium">
                 {NAV.map((item) => (
                   <li key={item.href}>
                     <a
                       href={item.href}
-                      className="text-cream/60 transition-colors hover:text-cream"
+                      className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
                     >
                       {item.label}
                     </a>
@@ -45,14 +49,14 @@ export function SiteFooter() {
               </ul>
             </div>
             <div>
-              <p className="font-mono text-[10px] tracking-[0.18em] text-cream/30 uppercase">
+              <p className="font-mono text-[12px] font-medium text-cream/68">
                 Olnoz
               </p>
-              <ul className="mt-4 space-y-2.5 text-[13.5px]">
+              <ul className="mt-3.5 space-y-2.5 text-[14px] font-medium">
                 <li>
                   <a
                     href="#kur"
-                    className="text-cream/60 transition-colors hover:text-cream"
+                    className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
                   >
                     Kurulum
                   </a>
@@ -60,7 +64,7 @@ export function SiteFooter() {
                 <li>
                   <a
                     href="#akis"
-                    className="text-cream/60 transition-colors hover:text-cream"
+                    className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
                   >
                     Flow Orkestratörü
                   </a>
@@ -68,7 +72,7 @@ export function SiteFooter() {
                 <li>
                   <a
                     href="#ses"
-                    className="text-cream/60 transition-colors hover:text-cream"
+                    className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
                   >
                     Sesli mod
                   </a>
@@ -76,16 +80,16 @@ export function SiteFooter() {
               </ul>
             </div>
             <div>
-              <p className="font-mono text-[10px] tracking-[0.18em] text-cream/30 uppercase">
+              <p className="font-mono text-[12px] font-medium text-cream/68">
                 Kolektif
               </p>
-              <ul className="mt-4 space-y-2.5 text-[13.5px]">
+              <ul className="mt-3.5 space-y-2.5 text-[14px] font-medium">
                 <li>
                   <a
                     href={GITHUB_URL}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-cream/60 transition-colors hover:text-cream"
+                    className="inline-flex items-center gap-1 py-0.5 text-cream/84 transition-colors hover:text-cream"
                   >
                     GitHub <ArrowUpRight className="size-3.5" />
                   </a>
@@ -93,7 +97,7 @@ export function SiteFooter() {
                 <li>
                   <a
                     href="#atolye"
-                    className="text-cream/60 transition-colors hover:text-cream"
+                    className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
                   >
                     Atölye
                   </a>
@@ -103,7 +107,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-2 border-t border-white/[0.07] pt-6 font-mono text-[10px] tracking-[0.12em] text-cream/30 uppercase sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-white/[0.1] pt-6 font-mono text-[12px] font-medium text-cream/68 sm:mt-14 sm:flex-row sm:items-center sm:justify-between">
           <span>© 2026 SirView AI Engineering Collective</span>
           <span>Olnoz terminal-native CLI kod ajanı · Türkçe</span>
         </div>

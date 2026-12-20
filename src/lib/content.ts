@@ -68,14 +68,17 @@ export const GALLERY = [
 ] as const
 
 export const SLASH_COMMANDS = [
-  '/orkestrator',
-  '/model',
-  '/talk',
-  '/effort',
-  '/rewind',
+  { cmd: '/orkestrator', desc: 'Görsel düğüm akış tuvalini açar' },
+  { cmd: '/model', desc: 'Yerel veya uzak model ve sağlayıcı seçer' },
+  { cmd: '/talk', desc: 'Whisper + yerel TTS sesli moda geçer' },
+  { cmd: '/rewind', desc: 'Önceki checkpoint anına atomik döner' },
+  { cmd: '/mcp', desc: 'MCP araç sunucularını bağlar veya kapatır' },
+  { cmd: '/effort', desc: 'Akıl yürütme derinliğini ve bütçesini ayarlar' },
+] as const
+
+export const EXTRA_COMMANDS = [
   '/fork',
   '/skills',
-  '/mcp',
   '/diff',
   '/compact',
   '/doctor',

@@ -69,8 +69,8 @@ export function ShowcaseWindow({ className }: { className?: string }) {
 
   return (
     <div ref={wrapRef} className={cn('relative', className)}>
-      <div className="relative overflow-hidden rounded-[22px] border border-white/[0.07] bg-[#0b0b0a] p-1.5 shadow-[0_60px_110px_-44px_rgba(28,24,20,0.62),0_22px_44px_-24px_rgba(28,24,20,0.38)] sm:rounded-[26px] sm:p-2">
-        <div className="group relative overflow-hidden rounded-[16px] bg-[#0b0b0a] sm:rounded-[19px]">
+      <div className="relative overflow-hidden rounded-2xl border border-ink/15 bg-[#0b0b0a] p-1.5 shadow-[0_48px_90px_-48px_rgba(18,18,17,0.55)] sm:p-2">
+        <div className="group relative overflow-hidden rounded-[11px] bg-[#0b0b0a]">
           <video
             ref={videoRef}
             className="block aspect-video w-full object-cover"
@@ -91,7 +91,7 @@ export function ShowcaseWindow({ className }: { className?: string }) {
             onClick={toggle}
             aria-label={playing ? 'Kaydı duraklat' : 'Kaydı oynat'}
             className={cn(
-              'absolute right-3 bottom-3 grid size-9 place-items-center rounded-full border border-white/10 bg-black/55 text-cream backdrop-blur-md transition hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-bright',
+              'absolute right-3 bottom-3 grid size-9 place-items-center rounded-lg border border-white/15 bg-black/65 text-cream backdrop-blur-md transition duration-150 hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-bright',
               playing
                 ? 'opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100'
                 : 'opacity-100',
@@ -105,19 +105,13 @@ export function ShowcaseWindow({ className }: { className?: string }) {
           </button>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_1px_0_rgba(255,255,255,0.09)]"
+            className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
           />
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1 font-mono text-[10px] tracking-[0.15em] text-ink/45 uppercase sm:mt-5">
-        <span className="flex items-center gap-2.5">
-          <span className="relative flex size-1.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rust opacity-60" />
-            <span className="relative inline-flex size-1.5 rounded-full bg-rust" />
-          </span>
-          Gerçek olnoz oturumu · 150×42 PTY
-        </span>
+      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-1 font-mono text-[12px] font-medium tabular-nums text-ink/75 [text-shadow:0_0_12px_#f4f2ed,0_0_5px_#f4f2ed]">
+        <span>Gerçek Olnoz oturumu · 150×42 PTY</span>
         <span>17 sn · 1280×720 · sessiz kayıt</span>
       </div>
     </div>

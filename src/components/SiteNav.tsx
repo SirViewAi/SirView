@@ -1,43 +1,106 @@
-import { NAV } from '@/lib/content'
+import { useEffect, useState } from 'react'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { GITHUB_URL, NAV } from '@/lib/content'
 import { Logo } from '@/components/Logo'
 
 export function SiteNav() {
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
+
   return (
-    <header className="fixed inset-x-0 top-0 z-50 pt-4 sm:pt-5">
-      <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-2 px-3 sm:px-6">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-ink/[0.1] bg-cream/92 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6">
         <a
           href="#top"
           aria-label="SirView — başa dön"
-          className="pill inline-flex h-11 items-center rounded-full px-4 transition hover:bg-white"
+          onClick={() => setMenuOpen(false)}
+          className="inline-flex shrink-0 items-center whitespace-nowrap transition-opacity hover:opacity-75"
         >
           <Logo />
         </a>
 
         <nav
           aria-label="Bölümler"
-          className="pill hidden h-11 items-center rounded-full px-1.5 md:flex"
+          className="hidden items-center gap-7 md:flex"
         >
           {NAV.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="rounded-full px-3.5 py-2 text-[10.5px] font-medium tracking-[0.17em] text-ink/60 uppercase transition-colors hover:bg-ink/[0.05] hover:text-ink"
+              className="relative py-1 text-[14px] font-medium whitespace-nowrap shrink-0 text-ink/80 transition-colors duration-150 hover:text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-200 hover:after:scale-x-100"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        <a
-          href="#kur"
-          className="group inline-flex h-11 items-center gap-1.5 rounded-full bg-ink pr-4 pl-5 text-[13px] font-medium text-cream shadow-[0_10px_24px_-14px_rgba(20,20,19,0.7)] transition-colors hover:bg-[#24231f]"
-        >
-          Kur
-          <span className="font-mono text-[12px] text-rust-bright transition-transform group-hover:translate-x-0.5">
-            &gt;_
-          </span>
-        </a>
+        <div className="flex shrink-0 items-center gap-2">
+          <a
+            href="#kur"
+            onClick={() => setMenuOpen(false)}
+            className="inline-flex h-9 items-center rounded-lg bg-ink px-4 text-[13px] font-semibold whitespace-nowrap shrink-0 text-cream transition-colors duration-150 hover:bg-ink/85"
+          >
+            Kurulum
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav-menu"
+            aria-label={menuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
+            className="grid size-10 place-items-center rounded-lg border border-ink/15 bg-cream-soft text-ink transition-colors hover:bg-white md:hidden"
+          >
+            {menuOpen ? <X className="size-4.5" /> : <Menu className="size-4.5" />}
+          </button>
+        </div>
       </div>
+
+      {/* Mobil çekmece menüsü */}
+      {menuOpen && (
+        <nav
+          id="mobile-nav-menu"
+          aria-label="Mobil menü"
+          className="border-t border-ink/[0.1] bg-cream/98 px-4 pt-2 pb-5 shadow-[0_24px_48px_-24px_rgba(18,18,17,0.28)] backdrop-blur-lg md:hidden"
+        >
+          <ul className="divide-y divide-ink/[0.08]">
+            {NAV.map((item) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex min-h-[48px] items-center justify-between text-[15.5px] font-medium text-ink transition-colors active:text-rust"
+                >
+                  <span>{item.label}</span>
+                  <span className="font-mono text-[11px] font-medium text-ink/55">
+                    {item.href}
+                  </span>
+                </a>
+              </li>
+            ))}
+            <li>
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-[48px] items-center justify-between text-[15.5px] font-medium text-ink transition-colors active:text-rust"
+              >
+                <span>GitHub</span>
+                <ArrowUpRight className="size-4 text-ink/65" />
+              </a>
+            </li>
+          </ul>
+        </nav>
+      )}
     </header>
   )
 }

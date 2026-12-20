@@ -4,10 +4,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { CopySnackbar } from '@/components/CopySnackbar'
 import { useCopy } from '@/lib/useCopy'
 import { OlnozMark } from '@/components/OlnozLogo'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import {
+  EXTRA_COMMANDS,
   GALLERY,
   INSTALL_COMMAND,
   OLNOZ_VERSION,
@@ -20,159 +18,169 @@ type TabId = (typeof GALLERY)[number]['id']
 export function CliSection() {
   const reduce = useReducedMotion()
   const [tab, setTab] = useState<TabId>('akis')
+  const [copiedLabel, setCopiedLabel] = useState('Komut kopyalandı')
   const active = GALLERY.find((g) => g.id === tab) ?? GALLERY[0]
   const { copied, copy, dismiss } = useCopy()
+
+  const handleCopy = (value: string, label: string) => {
+    setCopiedLabel(label)
+    void copy(value)
+  }
 
   return (
     <section
       id="olnoz"
-      className="relative scroll-mt-24 bg-cream py-24 sm:py-32"
+      className="relative scroll-mt-16 bg-cream py-16 sm:py-28"
     >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
         <motion.div
-          initial={reduce ? false : { opacity: 0, y: 24 }}
+          initial={reduce ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
         >
           <div>
-            <p className="flex items-center gap-2.5 font-mono text-[10.5px] font-medium tracking-[0.2em] text-rust uppercase">
+            <p className="flex items-center gap-2 font-mono text-[12px] font-medium text-rust">
               <OlnozMark mono className="h-3.5 w-auto" />
-              Olnoz — CLI kod ajanı · {OLNOZ_VERSION}
+              <span>03 · Olnoz CLI · {OLNOZ_VERSION}</span>
             </p>
-            <h2 className="mt-5 max-w-2xl text-[clamp(2.1rem,4.6vw,3.8rem)] leading-[1.02] font-medium tracking-[-0.045em] text-ink">
-              Tek kabuk, <span className="text-ink/35">tam kontrol.</span>
+            <h2 className="mt-2.5 max-w-2xl text-[clamp(1.9rem,4.4vw,3.45rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-balance text-ink sm:mt-3">
+              Tek kabuk, tam kontrol.
             </h2>
           </div>
-          <p className="max-w-sm text-[15px] leading-relaxed text-ink/60 md:pb-1.5">
+          <p className="max-w-sm text-[15px] leading-relaxed text-ink/80 md:pb-1">
             Olnoz terminali terk etmeden çalışır: düğüm grafiğini fareyle kur,
             komutları slash menüsünden seç, sesli moda tek komutla geç.
           </p>
         </motion.div>
 
-        <div className="mt-12 grid items-stretch gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          {/* Sol sütun: kurulum + komutlar */}
+        <div className="mt-9 grid items-stretch gap-7 sm:mt-12 lg:grid-cols-12 lg:gap-6">
+          {/* Sol sütun: kutusuz mimari kurulum + yapısal slash komut dizini */}
           <motion.div
-            initial={reduce ? false : { opacity: 0, y: 26 }}
+            initial={reduce ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col gap-5"
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col justify-between gap-8 lg:col-span-5"
           >
-            <Card
-              id="kur"
-              className="scroll-mt-28 gap-0 rounded-[24px] border-0 bg-white/75 px-6 py-6 ring-1 ring-ink/[0.07] shadow-[0_30px_70px_-52px_rgba(20,20,19,0.45)] backdrop-blur-sm sm:px-7"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-ink/45 uppercase">
+            {/* Kurulum bloğu */}
+            <div id="kur" className="scroll-mt-24">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="text-[16.5px] font-semibold tracking-[-0.015em] text-ink">
                   Kurulum
                 </h3>
-                <Badge
-                  variant="outline"
-                  className="h-6 border-ink/10 bg-cream/70 px-2.5 font-mono text-[9.5px] tracking-[0.1em] text-ink/55 uppercase"
-                >
-                  Apache-2.0 · erken erişim
-                </Badge>
+                <span className="font-mono text-[12px] font-medium text-ink/70">
+                  Apache-2.0 · Erken erişim
+                </span>
               </div>
-              <p className="mt-4 text-[14px] leading-relaxed text-ink/60">
+              <p className="mt-2 text-[14.5px] leading-relaxed text-ink/80">
                 Kaynak şu an özel depoda. Çalışma kopyasında iki adım yeterli:
               </p>
 
-              <div className="mt-5 space-y-2.5">
-                <div className="flex items-center gap-3 rounded-2xl border border-ink/[0.07] bg-cream/70 py-1.5 pr-1.5 pl-3.5">
-                  <span className="font-mono text-[11px] text-rust">01</span>
-                  <code className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-ink/80 sm:text-[12.5px]">
-                    <span className="text-rust">&gt;</span> {INSTALL_COMMAND}
+              {/* Tek birleşik terminal komut yüzeyi (iç içe kutu yok) */}
+              <div className="mt-4 divide-y divide-ink/[0.11] overflow-hidden rounded-xl border border-ink/[0.15] bg-cream-soft">
+                <div className="flex items-center gap-3 py-2.5 pr-2 pl-4">
+                  <span className="font-mono text-[12px] font-semibold tabular-nums text-rust">
+                    01
+                  </span>
+                  <code className="min-w-0 flex-1 truncate font-mono text-[12.5px] font-medium text-ink">
+                    <span className="select-none text-ink/50">$ </span>
+                    {INSTALL_COMMAND}
                   </code>
-                  <Button
+                  <button
                     type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={() => void copy(INSTALL_COMMAND)}
+                    onClick={() =>
+                      handleCopy(INSTALL_COMMAND, 'Kurulum komutu kopyalandı')
+                    }
                     aria-label="Kurulum komutunu kopyala"
-                    className="rounded-full text-ink/50 hover:bg-ink/[0.06] hover:text-ink"
+                    className="grid size-9 shrink-0 place-items-center rounded-md text-ink/70 transition-colors duration-150 hover:bg-ink/[0.06] hover:text-ink"
                   >
                     {copied ? (
-                      <Check className="text-rust" />
+                      <Check className="size-4 text-rust" />
                     ) : (
-                      <Copy />
+                      <Copy className="size-4" />
                     )}
-                  </Button>
+                  </button>
                 </div>
-                <div className="flex items-center gap-3 rounded-2xl border border-ink/[0.07] bg-cream/70 px-3.5 py-3">
-                  <span className="font-mono text-[11px] text-rust">02</span>
-                  <code className="min-w-0 flex-1 font-mono text-[11.5px] text-ink/80 sm:text-[12.5px]">
-                    <span className="text-rust">&gt;</span> olnoz
+
+                <div className="flex items-center gap-3 px-4 py-3">
+                  <span className="font-mono text-[12px] font-semibold tabular-nums text-rust">
+                    02
+                  </span>
+                  <code className="min-w-0 flex-1 font-mono text-[12.5px] font-medium text-ink">
+                    <span className="select-none text-ink/50">$ </span>
+                    olnoz
                   </code>
-                  <span className="hidden font-mono text-[10px] tracking-[0.1em] text-ink/35 uppercase sm:inline">
+                  <span className="font-mono text-[11.5px] font-medium text-ink/68">
                     giriş ekranı
                   </span>
                 </div>
               </div>
 
-              <p className="mt-4 text-[12.5px] leading-relaxed text-ink/45">
+              <p className="mt-3 text-[13.5px] leading-relaxed text-ink/75">
                 İlk komut bağımlılıkları indirir ve SHA-256 ile doğrular.{' '}
-                <code className="font-mono text-[11.5px] text-ink/60">
+                <code className="font-mono text-[12.5px] font-medium text-ink">
                   olnoz talk --no-wake
                 </code>{' '}
                 doğrudan sesli modu açar.
               </p>
-            </Card>
+            </div>
 
-            <Card className="flex-1 gap-0 rounded-[24px] border-0 bg-white/45 px-6 py-6 ring-1 ring-ink/[0.07] sm:px-7">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-ink/45 uppercase">
-                  Slash komutlar
-                </h3>
-                <span className="font-mono text-[10px] text-ink/35">
-                  28 /help
-                </span>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {SLASH_COMMANDS.map((cmd) => (
-                  <span
-                    key={cmd}
-                    className="rounded-full border border-ink/[0.08] bg-cream/80 px-2.5 py-1 font-mono text-[11px] text-ink/65 transition-colors hover:border-rust/30 hover:text-ink"
-                  >
-                    {cmd}
+            {/* Yapısal slash komut dizini (mobilde kırpılmadan alt alta, masaüstünde hizalı) */}
+            <div className="flex flex-1 flex-col justify-between">
+              <div>
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="text-[16.5px] font-semibold tracking-[-0.015em] text-ink">
+                    Slash komutlar
+                  </h3>
+                  <span className="font-mono text-[12px] font-medium tabular-nums text-ink/70">
+                    28 komut · /help
                   </span>
-                ))}
+                </div>
+
+                <div className="mt-3 divide-y divide-ink/[0.11] border-y border-ink/[0.11]">
+                  {SLASH_COMMANDS.map((entry) => (
+                    <button
+                      key={entry.cmd}
+                      type="button"
+                      onClick={() =>
+                        handleCopy(entry.cmd, `${entry.cmd} kopyalandı`)
+                      }
+                      className="group flex w-full flex-col gap-0.5 py-2.5 text-left transition-colors duration-150 hover:bg-ink/[0.03] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+                    >
+                      <span className="font-mono text-[13px] font-semibold whitespace-nowrap text-ink transition-colors group-hover:text-rust">
+                        {entry.cmd}
+                      </span>
+                      <span className="text-[13.5px] text-ink/78 sm:min-w-0 sm:truncate sm:text-right">
+                        {entry.desc}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="mt-5 grid gap-2.5 border-t border-ink/[0.07] pt-4 text-[13px] text-ink/55 sm:grid-cols-2">
-                <p>
-                  <span className="font-mono text-[11.5px] text-ink/80">/orkestrator</span>{' '}
-                  — görsel akış tuvali
-                </p>
-                <p>
-                  <span className="font-mono text-[11.5px] text-ink/80">/rewind</span>{' '}
-                  — checkpoint'e atomik dönüş
-                </p>
-                <p>
-                  <span className="font-mono text-[11.5px] text-ink/80">/mcp</span>{' '}
-                  — MCP sunucularını aç/kapat
-                </p>
-                <p>
-                  <span className="font-mono text-[11.5px] text-ink/80">/model</span>{' '}
-                  — sağlayıcı ve model seçimi
-                </p>
-              </div>
-            </Card>
+
+              <p className="mt-3.5 font-mono text-[12px] leading-relaxed font-medium tracking-[-0.01em] text-ink/68">
+                {EXTRA_COMMANDS.join(' · ')}
+              </p>
+            </div>
           </motion.div>
 
-          {/* Sağ sütun: gerçek ekran görüntüleri galerisi */}
+          {/* Sağ sütun: gerçek PTY terminal ekranları */}
           <motion.div
-            initial={reduce ? false : { opacity: 0, y: 26 }}
+            initial={reduce ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.72, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7"
           >
-            <Card className="flex h-full gap-0 rounded-[26px] border-0 bg-[#0d0d0c] py-0 text-cream ring-1 ring-white/[0.08] shadow-[0_44px_96px_-54px_rgba(20,18,15,0.8)]">
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
+            <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-ink/15 bg-panel text-cream">
+              {/* Keskin mimari sekme başlığı */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] px-3.5 py-3 sm:px-5">
                 <div
                   role="tablist"
                   aria-label="Olnoz ekranları"
-                  className="inline-flex rounded-full bg-white/[0.06] p-1 ring-1 ring-white/10"
+                  className="grid w-full grid-cols-4 items-center gap-1 rounded-lg bg-white/[0.06] p-1 sm:inline-flex sm:w-auto"
                 >
                   {GALLERY.map((g) => (
                     <button
@@ -182,32 +190,34 @@ export function CliSection() {
                       aria-selected={tab === g.id}
                       onClick={() => setTab(g.id)}
                       className={cn(
-                        'rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors sm:px-3.5',
+                        'rounded-md px-2 py-1.5 text-center text-[12.5px] font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 sm:px-3',
                         tab === g.id
-                          ? 'bg-cream text-ink shadow-sm'
-                          : 'text-cream/55 hover:text-cream',
+                          ? 'bg-cream text-ink'
+                          : 'text-cream/78 hover:text-cream',
                       )}
                     >
                       {g.tab}
                     </button>
                   ))}
                 </div>
-                <span className="hidden items-center gap-2 font-mono text-[10px] tracking-[0.15em] text-cream/35 uppercase sm:flex">
-                  <span className="size-1.5 rounded-full bg-rust-bright" />
-                  gerçek PTY görüntüsü
+
+                <span className="hidden font-mono text-[12px] font-medium tabular-nums text-cream/72 sm:inline">
+                  150×42 PTY görüntüsü
                 </span>
               </div>
 
-              <div className="relative mt-4 aspect-video overflow-hidden border-y border-white/[0.06] bg-[#0a0a09]">
+              {/* Ekran görüntüsü çerçevesi */}
+              <div className="relative aspect-video overflow-hidden bg-[#0a0a09]">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.img
                     key={active.id}
                     src={active.src}
                     alt={`${active.title} — Olnoz terminal ekran görüntüsü`}
-                    initial={{ opacity: 0, scale: 1.015 }}
-                    animate={{ opacity: 1, scale: 1 }}
+                    referrerPolicy="no-referrer"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3, ease: 'easeOut' }}
+                    transition={{ duration: 0.22, ease: 'easeOut' }}
                     className="absolute inset-0 h-full w-full object-cover"
                     loading="lazy"
                     draggable={false}
@@ -215,25 +225,26 @@ export function CliSection() {
                 </AnimatePresence>
               </div>
 
-              <div className="flex flex-1 flex-col gap-2 px-5 py-5 sm:px-6 sm:py-6">
-                <div className="flex items-center justify-between gap-4">
-                  <h3 className="text-[17px] font-medium tracking-[-0.02em] text-cream">
+              {/* Açıklama alt şeridi */}
+              <div className="flex flex-1 flex-col justify-center gap-2 border-t border-white/[0.1] px-4 py-4 sm:px-6 sm:py-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="text-[17px] font-semibold tracking-[-0.015em] text-cream">
                     {active.title}
                   </h3>
-                  <span className="font-mono text-[10px] tracking-[0.13em] text-rust-bright/90 uppercase">
+                  <span className="font-mono text-[12px] font-medium tabular-nums text-rust-bright">
                     {active.meta}
                   </span>
                 </div>
-                <p className="max-w-xl text-[13.5px] leading-relaxed text-cream/55">
+                <p className="max-w-xl text-[14.5px] leading-relaxed text-cream/82">
                   {active.desc}
                 </p>
               </div>
-            </Card>
+            </div>
           </motion.div>
         </div>
       </div>
 
-      <CopySnackbar open={copied} onClose={dismiss} />
+      <CopySnackbar open={copied} onClose={dismiss} message={copiedLabel} />
     </section>
   )
 }

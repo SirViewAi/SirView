@@ -112,7 +112,7 @@ function paintSpiral(
   const k = ARMS / TWIST
   const invR = 1 / R
 
-  ctx.font = `600 ${fontSize}px "SF Mono", ui-monospace, Menlo, Monaco, monospace`
+  ctx.font = `500 ${fontSize}px "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, Monaco, monospace`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
 
