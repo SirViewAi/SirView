@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Tooltip from '@mui/material/Tooltip'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { AsciiSpiral, type VoicePhase } from '@/components/AsciiSpiral'
+import { AcousticCaustics, type VoicePhase } from '@/components/AcousticCaustics'
 import { gsap, SplitText } from '@/lib/gsap'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -122,9 +122,8 @@ export function VoiceSection() {
       <div className="relative border-y border-white/[0.1]">
         {/* Sarmal tuvali + gerçek Olnoz ses kontrolü */}
         <div className="relative h-[360px] w-full sm:h-[460px] lg:h-[500px]">
-          <AsciiSpiral
+          <AcousticCaustics
             phase={phase}
-            amplitude={100}
             className="absolute inset-0 h-full w-full"
           />
 
