@@ -9,9 +9,9 @@ interface AcousticCausticsProps {
 }
 
 const PHASE_TARGETS: Record<VoicePhase, { energy: number; speed: number }> = {
-  listening: { energy: 1.0, speed: 0.62 },
-  paused: { energy: 0.42, speed: 0.16 },
-  stopped: { energy: 0.18, speed: 0.04 },
+  listening: { energy: 1.0, speed: 0.34 },
+  paused: { energy: 0.42, speed: 0.11 },
+  stopped: { energy: 0.18, speed: 0.03 },
 }
 
 const STATIC_TIME = 4.2
@@ -66,7 +66,7 @@ void main() {
   // Radial acoustic harmonic refraction emanating from center
   float r = length(uv);
   vec2 rDir = uv / max(r, 0.0001);
-  float harmonic = sin(r * 7.0 - uTime * 2.1) * 0.045 * uEnergy * exp(-r * 0.75);
+  float harmonic = sin(r * 7.0 - uTime * 1.45) * 0.045 * uEnergy * exp(-r * 0.75);
 
   // Subtle interactive pointer refraction
   vec2 mVec = uv - uMouse;
