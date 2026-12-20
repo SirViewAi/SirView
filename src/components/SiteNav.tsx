@@ -13,7 +13,7 @@ import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 export function SiteNav() {
-  const { t } = useI18n()
+  const { lang, t, dir } = useI18n()
   const lenis = useLenis()
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeId, setActiveId] = useState('')
@@ -75,6 +75,11 @@ export function SiteNav() {
       for (const st of triggers) st.kill()
     }
   }, [])
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh())
+    return () => cancelAnimationFrame(id)
+  }, [lang])
 
   const scrollToHash = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
     if (!href.startsWith('#')) return
@@ -197,7 +202,7 @@ export function SiteNav() {
 
       {/* MUI Drawer: erişilebilir, yumuşak kayan mobil çekmece menü */}
       <Drawer
-        anchor="right"
+        anchor={dir === 'rtl' ? 'left' : 'right'}
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         aria-label={t.nav.mobileAria}
@@ -213,7 +218,7 @@ export function SiteNav() {
               width: 'min(84vw, 320px)',
               bgcolor: darkHeader ? '#10100f' : '#f4f2ed',
               color: darkHeader ? '#f4f2ed' : '#121211',
-              borderLeft: darkHeader
+              borderInlineStart: darkHeader
                 ? '1px solid rgba(255,255,255,0.12)'
                 : '1px solid rgba(18,18,17,0.12)',
               backgroundImage: 'none',

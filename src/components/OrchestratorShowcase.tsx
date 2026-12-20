@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
  * Gerçek Olnoz `flow` oturumundan kaydedilmiş orkestratör videosu.
  */
 export function OrchestratorShowcase({ className }: { className?: string }) {
-  const { lang, t } = useI18n()
+  const { t } = useI18n()
   const wrapRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const userPausedRef = useRef(false)
@@ -23,10 +23,7 @@ export function OrchestratorShowcase({ className }: { className?: string }) {
 
   const videoSrc = `${import.meta.env.BASE_URL}media/olnoz-orkestrator.mp4`
   const posterSrc = `${import.meta.env.BASE_URL}media/olnoz-orkestrator-poster.jpg`
-  const expandLabel =
-    lang === 'tr'
-      ? 'Orkestratör kaydını tam ekranda aç'
-      : 'Inspect orchestrator recording full screen'
+  const expandLabel = t.features.card1Expand
 
   useEffect(() => {
     const video = videoRef.current

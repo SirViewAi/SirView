@@ -10,7 +10,7 @@ import {
   filterSlashCommands,
   getVoiceShortcut,
   isDarkSection,
-} from './catalog'
+} from './catalog.ts'
 
 test('navigation order matches true page vertical section order', () => {
   assert.deepEqual([...NAV_ORDER], ['akis', 'ses', 'olnoz', 'atolye'])

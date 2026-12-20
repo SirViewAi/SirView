@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
  * GSAP ScrollTrigger ile hafifçe açılır; oynat/duraklat ve MUI Dialog tam ekran inceleme sunar.
  */
 export function ShowcaseWindow({ className }: { className?: string }) {
-  const { lang, t } = useI18n()
+  const { t } = useI18n()
   const wrapRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const userPausedRef = useRef(false)
@@ -25,7 +25,7 @@ export function ShowcaseWindow({ className }: { className?: string }) {
 
   const videoSrc = `${import.meta.env.BASE_URL}media/olnoz-oturum.mp4`
   const posterSrc = `${import.meta.env.BASE_URL}media/olnoz-poster.jpg`
-  const expandLabel = lang === 'tr' ? 'Tam ekranda incele' : 'Inspect full screen'
+  const expandLabel = t.showcase.expand
 
   useEffect(() => {
     const video = videoRef.current

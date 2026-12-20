@@ -322,7 +322,7 @@ export function VoiceSection() {
           <div className="mx-auto flex max-w-[1280px] flex-col gap-4 px-4 py-4 sm:px-6 xl:flex-row xl:items-center xl:justify-between">
             <div
               role="group"
-              aria-label={isTr ? 'Sesli kabuk kısayol önizlemeleri' : 'Voice shell shortcut previews'}
+              aria-label={t.voice.shortcutsAria}
               className="flex flex-wrap items-center gap-1.5 font-mono text-[12px] font-medium"
             >
               {VOICE_SHORTCUTS.map((shortcut, idx) => {
@@ -378,7 +378,7 @@ export function VoiceSection() {
                           : 'text-cream/62 hover:text-cream',
                       )}
                     >
-                      {isTr ? preset.labelTr : preset.labelEn}
+                      {t.voice.presets[preset.id]}
                     </button>
                   )
                 })}

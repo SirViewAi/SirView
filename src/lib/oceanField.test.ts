@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { sampleOceanLight } from './oceanField'
+import { sampleOceanLight } from './oceanField.ts'
 
 test('sampleOceanLight produces balanced sculpted troughs, shoulders, and specular crests', () => {
   let dotCount = 0

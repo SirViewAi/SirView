@@ -14,17 +14,13 @@ import { useI18n } from '@/lib/i18n'
 import { useCopy } from '@/lib/useCopy'
 import { cn } from '@/lib/utils'
 
-const CATEGORIES: readonly {
-  id: SlashCommand['category'] | 'all'
-  labelTr: string
-  labelEn: string
-}[] = [
-  { id: 'all', labelTr: 'Tümü', labelEn: 'All' },
-  { id: 'model', labelTr: 'Model', labelEn: 'Model' },
-  { id: 'session', labelTr: 'Oturum', labelEn: 'Session' },
-  { id: 'voice', labelTr: 'Ses', labelEn: 'Voice' },
-  { id: 'workflow', labelTr: 'Akış', labelEn: 'Workflow' },
-  { id: 'system', labelTr: 'Sistem', labelEn: 'System' },
+const CATEGORY_IDS: readonly (SlashCommand['category'] | 'all')[] = [
+  'all',
+  'model',
+  'session',
+  'voice',
+  'workflow',
+  'system',
 ]
 
 export function CommandPaletteDialog({
@@ -34,7 +30,7 @@ export function CommandPaletteDialog({
   open: boolean
   onClose: () => void
 }) {
-  const { lang } = useI18n()
+  const { lang, t } = useI18n()
   const isTr = lang === 'tr'
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<SlashCommand['category'] | 'all'>('all')
@@ -86,16 +82,16 @@ export function CommandPaletteDialog({
               id="slash-palette-title"
               className="text-[15.5px] font-semibold tracking-[-0.015em] text-cream"
             >
-              {isTr ? 'Olnoz slash komut dizini' : 'Olnoz slash command directory'}
+              {t.palette.title}
             </h3>
             <span className="font-mono text-[12px] tabular-nums text-cream/55">
               · {results.length}/{SLASH_COMMANDS.length}
             </span>
           </div>
-          <Tooltip title={isTr ? 'Kapat' : 'Close'}>
+          <Tooltip title={t.palette.close}>
             <IconButton
               onClick={onClose}
-              aria-label={isTr ? 'Komut dizinini kapat' : 'Close command directory'}
+              aria-label={t.palette.closeAria}
               size="small"
               sx={{
                 color: 'rgba(244, 242, 237, 0.75)',
@@ -114,35 +110,31 @@ export function CommandPaletteDialog({
 
         <div className="space-y-3 border-b border-white/[0.08] bg-[#0d0d0c] px-5 py-3.5">
           <div className="relative flex items-center">
-            <Search className="pointer-events-none absolute left-3 size-4 text-cream/45" />
+            <Search className="pointer-events-none absolute start-3 size-4 text-cream/45" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={
-                isTr
-                  ? 'Komut veya takma ad ara (/rewind, /talk, mcp...)'
-                  : 'Search command or alias (/rewind, /talk, mcp...)'
-              }
-              aria-label={isTr ? 'Slash komut ara' : 'Search slash commands'}
-              className="h-10 w-full rounded-lg border border-white/[0.12] bg-white/[0.04] pr-3 pl-9 font-mono text-[13px] text-cream placeholder:text-cream/40 focus:border-rust-bright focus:outline-none"
+              placeholder={t.palette.searchPlaceholder}
+              aria-label={t.palette.searchAria}
+              className="h-10 w-full rounded-lg border border-white/[0.12] bg-white/[0.04] ps-9 pe-3 font-mono text-[13px] text-cream placeholder:text-cream/40 focus:border-rust-bright focus:outline-none"
             />
           </div>
 
           <div
             role="tablist"
-            aria-label={isTr ? 'Komut kategorileri' : 'Command categories'}
+            aria-label={t.palette.categoriesAria}
             className="flex flex-wrap items-center gap-1"
           >
-            {CATEGORIES.map((cat) => {
-              const active = category === cat.id
+            {CATEGORY_IDS.map((catId) => {
+              const active = category === catId
               return (
                 <button
-                  key={cat.id}
+                  key={catId}
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setCategory(cat.id)}
+                  onClick={() => setCategory(catId)}
                   className={cn(
                     'relative rounded-md px-2.5 py-1 text-[12px] font-medium whitespace-nowrap transition-colors',
                     active ? 'text-cream' : 'text-cream/60 hover:text-cream',
@@ -156,7 +148,7 @@ export function CommandPaletteDialog({
                     />
                   )}
                   <span className="relative z-10">
-                    {isTr ? cat.labelTr : cat.labelEn}
+                    {t.palette.categories[catId]}
                   </span>
                 </button>
               )
@@ -167,9 +159,9 @@ export function CommandPaletteDialog({
         <div className="max-h-[52vh] divide-y divide-white/[0.07] overflow-y-auto px-2 py-1">
           {results.length === 0 ? (
             <div className="px-4 py-10 text-center font-mono text-[13px] text-cream/55">
-              {isTr
-                ? `"${query}" ile eşleşen komut bulunamadı.`
-                : `No slash commands matched "${query}".`}
+              {t.palette.emptyPrefix}
+              {query}
+              {t.palette.emptySuffix}
             </div>
           ) : (
             results.map((item) => {
@@ -181,11 +173,17 @@ export function CommandPaletteDialog({
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-2">
-                      <code className="font-mono text-[13px] font-semibold text-rust-bright">
+                      <code
+                        dir="ltr"
+                        className="font-mono text-[13px] font-semibold text-rust-bright"
+                      >
                         {item.command}
                       </code>
                       {item.aliases.length > 0 && (
-                        <span className="font-mono text-[11.5px] text-cream/45">
+                        <span
+                          dir="ltr"
+                          className="font-mono text-[11.5px] text-cream/45"
+                        >
                           {item.aliases.join(' · ')}
                         </span>
                       )}
@@ -195,15 +193,11 @@ export function CommandPaletteDialog({
                     </p>
                   </div>
 
-                  <Tooltip title={isTr ? 'Komutu kopyala' : 'Copy command'}>
+                  <Tooltip title={t.palette.copyTooltip}>
                     <button
                       type="button"
                       onClick={() => handleCopyCommand(item.command)}
-                      aria-label={
-                        isTr
-                          ? `${item.command} komutunu kopyala`
-                          : `Copy ${item.command} command`
-                      }
+                      aria-label={`${item.command} ${t.palette.copyAriaSuffix}`}
                       className="grid size-8 shrink-0 place-items-center rounded-md border border-white/[0.1] text-cream/70 transition-colors hover:border-white/25 hover:bg-white/[0.06] hover:text-cream"
                     >
                       {isCopied ? (
@@ -225,9 +219,7 @@ export function CommandPaletteDialog({
         onClose={dismiss}
         message={
           copiedCmd
-            ? isTr
-              ? `${copiedCmd} kopyalandı`
-              : `Copied ${copiedCmd}`
+            ? `${copiedCmd} ${t.palette.copiedSuffix}`
             : undefined
         }
       />

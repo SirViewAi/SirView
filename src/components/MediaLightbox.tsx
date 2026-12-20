@@ -19,8 +19,8 @@ export function MediaLightbox({
   media: LightboxMedia | null
   onClose: () => void
 }) {
-  const { lang } = useI18n()
-  const closeLabel = lang === 'tr' ? 'Önizlemeyi kapat' : 'Close preview'
+  const { t } = useI18n()
+  const closeLabel = t.lightbox.close
 
   return (
     <Dialog

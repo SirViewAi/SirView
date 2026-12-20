@@ -7,8 +7,7 @@ import { GITHUB_URL, OLNOZ_VERSION } from '@/lib/content'
 import { useI18n } from '@/lib/i18n'
 
 export function SiteFooter() {
-  const { lang, t } = useI18n()
-  const isTr = lang === 'tr'
+  const { t } = useI18n()
   const lenis = useLenis()
 
   const scrollToHash = (e: MouseEvent<HTMLAnchorElement | HTMLButtonElement>, href: string) => {
@@ -121,7 +120,7 @@ export function SiteFooter() {
 
             <div className="col-span-2 sm:col-span-1">
               <p className="font-mono text-[12px] font-medium text-cream/65">
-                {isTr ? 'Gezinme' : 'Navigation'}
+                {t.footer.colNav}
               </p>
               <div className="mt-3.5">
                 <button
@@ -130,7 +129,7 @@ export function SiteFooter() {
                   className="inline-flex items-center gap-2 rounded-lg border border-white/[0.14] bg-white/[0.04] px-3 py-2 font-mono text-[12px] font-medium whitespace-nowrap text-cream/86 transition-colors hover:border-white/28 hover:bg-white/[0.08] hover:text-cream"
                 >
                   <ArrowUp className="size-3.5 text-rust-bright" />
-                  <span>{isTr ? 'Başa dön' : 'Back to top'}</span>
+                  <span>{t.footer.backTopBtn}</span>
                 </button>
               </div>
             </div>

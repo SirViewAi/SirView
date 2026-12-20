@@ -141,7 +141,7 @@ export function Hero() {
                 aria-label={t.hero.copyAria}
                 className="group inline-flex h-11 w-full items-center justify-between gap-2.5 rounded-lg border border-ink/[0.16] bg-cream-soft/95 pr-2.5 pl-4 font-mono text-[12px] font-medium text-ink shadow-xs transition-colors duration-150 hover:border-ink/30 hover:bg-white sm:w-auto sm:justify-start sm:text-[12.5px]"
               >
-                <span className="flex min-w-0 items-center gap-2">
+                <span dir="ltr" className="flex min-w-0 items-center gap-2">
                   <span className="select-none font-semibold text-rust">$</span>
                   <span className="truncate whitespace-nowrap">
                     {INSTALL_COMMAND}

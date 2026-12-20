@@ -22,7 +22,6 @@ const COMMAND_KEYS = [
 
 export function CliSection() {
   const { lang, t } = useI18n()
-  const isTr = lang === 'tr'
   const sectionRef = useRef<HTMLElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -148,7 +147,10 @@ export function CliSection() {
                       {isOptional ? '+' : row.num}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <code className="block truncate font-mono text-[13px] font-medium text-ink">
+                      <code
+                        dir="ltr"
+                        className="block truncate text-left font-mono text-[13px] font-medium text-ink"
+                      >
                         <span className="select-none text-ink/45">$ </span>
                         {row.command}
                       </code>
@@ -182,7 +184,7 @@ export function CliSection() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/[0.09] bg-cream/65 px-5 py-3.5">
               <span className="font-mono text-[11.5px] font-medium text-ink/65">
                 SHA-256 · SQLite · {SLASH_COMMANDS.length}{' '}
-                {isTr ? 'komut' : 'commands'}
+                {t.cli.commandsWord}
               </span>
               <Button
                 type="button"
@@ -193,7 +195,7 @@ export function CliSection() {
               >
                 <Terminal className="size-3.5 text-rust" />
                 <span>
-                  {isTr ? 'Slash komutlarını ara' : 'Browse slash commands'}
+                  {t.cli.browseCommands}
                 </span>
               </Button>
             </div>
