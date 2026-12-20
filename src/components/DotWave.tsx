@@ -68,6 +68,31 @@ const VARIANT_RIBBONS: Record<DotWaveVariant, RibbonSpec[]> = {
   ],
 }
 
+const INK_BUCKET_COUNT = 12
+const RUST_BUCKET_COUNT = 6
+
+const INK_COLORS: readonly string[] = Array.from(
+  { length: INK_BUCKET_COUNT },
+  (_, i) => {
+    const a = 0.04 + (i / (INK_BUCKET_COUNT - 1)) * 0.8
+    return `rgba(22,21,18,${a.toFixed(3)})`
+  },
+)
+
+const RUST_COLORS: readonly string[] = Array.from(
+  { length: RUST_BUCKET_COUNT },
+  (_, i) => {
+    const a = 0.12 + (i / (RUST_BUCKET_COUNT - 1)) * 0.83
+    return `rgba(198,84,42,${a.toFixed(3)})`
+  },
+)
+
+interface RibbonCache {
+  lines: number
+  lineUs: Float32Array
+  lineAlphas: Float32Array
+}
+
 const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
   return t * t * (3 - 2 * t)
@@ -95,36 +120,34 @@ export function DotWave({
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const ribbons = VARIANT_RIBBONS[variant]
+    const inkBuckets: number[][] = Array.from({ length: INK_BUCKET_COUNT }, () => [])
+    const rustBuckets: number[][] = Array.from({ length: RUST_BUCKET_COUNT }, () => [])
 
     let w = 0
     let h = 0
     let raf = 0
     let alive = true
     let inView = true
+    let pageVisible = !document.hidden
+    let lastDraw = -Infinity
+    let ribbonCache: RibbonCache[] = []
     const t0 = performance.now()
 
     const draw = (now: number) => {
-      if (!w || !h) return
+      if (!w || !h || ribbonCache.length === 0) return
       ctx.clearRect(0, 0, w, h)
+
+      for (let b = 0; b < INK_BUCKET_COUNT; b++) inkBuckets[b].length = 0
+      for (let b = 0; b < RUST_BUCKET_COUNT; b++) rustBuckets[b].length = 0
 
       // Sakin, akıcı ve göz yormayan süzülme hızı
       const t = reduced ? 0 : (now - t0) * 0.00018
       const step = w < 640 ? 7.5 : 8.5
-      const mobileScale = w < 640 ? 0.72 : 1
 
       for (let r = 0; r < ribbons.length; r++) {
         const rib = ribbons[r]
-        const lines = Math.max(14, Math.round(rib.lines * mobileScale))
+        const { lines, lineUs, lineAlphas } = ribbonCache[r]
         const tr = t * rib.speed + rib.phase
-
-        // Çizgi başına sabit ağırlıklar
-        const lineUs = new Float32Array(lines)
-        const lineAlphas = new Float32Array(lines)
-        for (let k = 0; k < lines; k++) {
-          const u = (k / (lines - 1)) * 2 - 1
-          lineUs[k] = u
-          lineAlphas[k] = 0.32 + 0.68 * Math.pow(1 - Math.abs(u), 0.7)
-        }
 
         // X boyunca sütun bazlı hesap (yüksek FPS için dış döngüde)
         for (let x = 0; x <= w; x += step) {
@@ -182,31 +205,102 @@ export function DotWave({
             const size = isRust
               ? 2.25 + pulse * 0.65
               : 1.45 + (1 - Math.abs(u)) * 0.75
+            const half = size * 0.5
 
-            ctx.fillStyle = isRust
-              ? `rgba(198,84,42,${Math.min(0.95, alpha * 1.65).toFixed(3)})`
-              : `rgba(22,21,18,${alpha.toFixed(3)})`
-            ctx.fillRect(x - size / 2, y - size / 2, size, size)
+            if (isRust) {
+              const rustAlpha = Math.min(0.95, alpha * 1.65)
+              const bucket = Math.min(
+                RUST_BUCKET_COUNT - 1,
+                Math.max(0, Math.round(((rustAlpha - 0.12) / 0.83) * (RUST_BUCKET_COUNT - 1))),
+              )
+              rustBuckets[bucket].push(x - half, y - half, size)
+            } else {
+              const bucket = Math.min(
+                INK_BUCKET_COUNT - 1,
+                Math.max(0, Math.round(((alpha - 0.04) / 0.8) * (INK_BUCKET_COUNT - 1))),
+              )
+              inkBuckets[bucket].push(x - half, y - half, size)
+            }
           }
         }
       }
+
+      for (let b = 0; b < INK_BUCKET_COUNT; b++) {
+        const pts = inkBuckets[b]
+        if (pts.length === 0) continue
+        ctx.fillStyle = INK_COLORS[b]
+        ctx.beginPath()
+        for (let i = 0; i < pts.length; i += 3) {
+          const s = pts[i + 2]
+          ctx.rect(pts[i], pts[i + 1], s, s)
+        }
+        ctx.fill()
+      }
+
+      for (let b = 0; b < RUST_BUCKET_COUNT; b++) {
+        const pts = rustBuckets[b]
+        if (pts.length === 0) continue
+        ctx.fillStyle = RUST_COLORS[b]
+        ctx.beginPath()
+        for (let i = 0; i < pts.length; i += 3) {
+          const s = pts[i + 2]
+          ctx.rect(pts[i], pts[i + 1], s, s)
+        }
+        ctx.fill()
+      }
+    }
+
+    const stopLoop = () => {
+      if (raf !== 0) {
+        cancelAnimationFrame(raf)
+        raf = 0
+      }
+    }
+
+    const loop = (now: number) => {
+      raf = 0
+      if (!alive || reduced || !inView || !pageVisible) return
+      if (now - lastDraw >= 32) {
+        lastDraw = now
+        draw(now)
+      }
+      raf = requestAnimationFrame(loop)
+    }
+
+    const startLoop = () => {
+      if (!alive || reduced || !inView || !pageVisible || raf !== 0) return
+      raf = requestAnimationFrame(loop)
     }
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       w = Math.max(1, rect.width)
       h = Math.max(1, rect.height)
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      if (reduced) draw(t0)
-    }
 
-    const loop = (now: number) => {
-      if (!alive) return
-      if (inView) draw(now)
-      raf = requestAnimationFrame(loop)
+      const mobileScale = w < 640 ? 0.72 : 1
+      ribbonCache = ribbons.map((rib) => {
+        const lines = Math.max(14, Math.round(rib.lines * mobileScale))
+        const lineUs = new Float32Array(lines)
+        const lineAlphas = new Float32Array(lines)
+        for (let k = 0; k < lines; k++) {
+          const u = (k / (lines - 1)) * 2 - 1
+          lineUs[k] = u
+          lineAlphas[k] = 0.32 + 0.68 * Math.pow(1 - Math.abs(u), 0.7)
+        }
+        return { lines, lineUs, lineAlphas }
+      })
+
+      if (reduced) {
+        draw(t0)
+      } else if (inView && pageVisible) {
+        const now = performance.now()
+        lastDraw = now
+        draw(now)
+      }
     }
 
     const ro = new ResizeObserver(resize)
@@ -214,19 +308,35 @@ export function DotWave({
     const io = new IntersectionObserver(
       ([entry]) => {
         inView = entry.isIntersecting
+        if (inView) {
+          startLoop()
+        } else {
+          stopLoop()
+        }
       },
       { rootMargin: '160px' },
     )
     io.observe(canvas)
 
+    const onVisibilityChange = () => {
+      pageVisible = !document.hidden
+      if (pageVisible) {
+        startLoop()
+      } else {
+        stopLoop()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+
     resize()
-    if (!reduced) raf = requestAnimationFrame(loop)
+    startLoop()
 
     return () => {
       alive = false
-      cancelAnimationFrame(raf)
+      stopLoop()
       ro.disconnect()
       io.disconnect()
+      document.removeEventListener('visibilitychange', onVisibilityChange)
     }
   }, [variant])
 
@@ -236,7 +346,7 @@ export function DotWave({
       aria-hidden="true"
       data-testid={`dot-wave-${variant}`}
       className={className}
-      style={{ display: 'block' }}
+      style={{ display: 'block', contain: 'layout paint' }}
     />
   )
 }

@@ -1,8 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Tooltip from '@mui/material/Tooltip'
 import { Check, Copy, Terminal } from 'lucide-react'
-import { CommandPaletteDialog } from '@/components/CommandPaletteDialog'
 import { CopySnackbar } from '@/components/CopySnackbar'
+
+const CommandPaletteDialog = lazy(() =>
+  import('@/components/CommandPaletteDialog').then((m) => ({
+    default: m.CommandPaletteDialog,
+  })),
+)
 import { OceanWave } from '@/components/OceanWave'
 import { OlnozMark } from '@/components/OlnozLogo'
 import { Button } from '@/components/ui/button'
@@ -204,10 +209,14 @@ export function CliSection() {
       </div>
 
       <CopySnackbar open={copied} onClose={dismiss} message={copiedLabel} />
-      <CommandPaletteDialog
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-      />
+      {paletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPaletteDialog
+            open={paletteOpen}
+            onClose={() => setPaletteOpen(false)}
+          />
+        </Suspense>
+      )}
     </section>
   )
 }

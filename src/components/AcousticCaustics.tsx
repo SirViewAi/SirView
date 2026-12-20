@@ -14,6 +14,7 @@ const PHASE_TARGETS: Record<VoicePhase, { energy: number; speed: number }> = {
   stopped: { energy: 0.18, speed: 0.015 },
 }
 
+const RENDER_SCALE = 0.55
 const STATIC_TIME = 4.2
 
 const VERTEX_SHADER_SRC = `
@@ -41,7 +42,7 @@ vec2 causticField(vec2 p, float t) {
   vec2 i = p;
   float c = 0.0;
 
-  for (int n = 0; n < 5; n++) {
+  for (int n = 0; n < 4; n++) {
     float tn = t * (1.0 - 3.5 / float(n + 1));
     i = p + vec2(
       cos(tn - i.x) + sin(tn + i.y),
@@ -53,7 +54,7 @@ vec2 causticField(vec2 p, float t) {
     p = rot * p * 1.12;
   }
 
-  c /= 5.0;
+  c /= 4.0;
   float ridge = clamp(1.0 - c * 2.12, 0.0, 1.0);
   return vec2(pow(ridge, 3.0), pow(ridge, 8.5));
 }
@@ -80,8 +81,8 @@ void main() {
   // Chromatic prism dispersion: copper, amber, warm bone
   vec2 disp = normalize(p + vec2(0.0001)) * 0.022 + vec2(0.012, -0.008);
   vec2 cCopper = causticField(p + disp, uTime);
-  vec2 cAmber = causticField(p, uTime);
   vec2 cBone = causticField(p - disp, uTime);
+  vec2 cAmber = (cCopper + cBone) * 0.5 + min(cCopper, cBone) * 0.35;
 
   vec3 copper = vec3(0.886, 0.439, 0.247);
   vec3 amber = vec3(0.910, 0.612, 0.416);
@@ -292,7 +293,7 @@ export function AcousticCaustics({ phase, className }: AcousticCausticsProps) {
       antialias: false,
       depth: false,
       stencil: false,
-      powerPreference: 'high-performance',
+      powerPreference: 'low-power',
     })
 
     const ctx2d = gl ? null : canvas.getContext('2d')
@@ -306,6 +307,7 @@ export function AcousticCaustics({ phase, className }: AcousticCausticsProps) {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     let reduceMotion = motionQuery.matches
     let isVisible = true
+    let pageVisible = !document.hidden
     let contextLost = false
     let rafId = 0
     let cssWidth = 1
@@ -316,7 +318,8 @@ export function AcousticCaustics({ phase, className }: AcousticCausticsProps) {
     let curEnergy = initial.energy
     let curSpeed = initial.speed
     let simTime = 0.8
-    let lastNow = performance.now()
+    let lastSimNow = performance.now()
+    let lastRender = -Infinity
 
     let targetMouseX = 0
     let targetMouseY = 0
@@ -330,8 +333,9 @@ export function AcousticCaustics({ phase, className }: AcousticCausticsProps) {
       dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       cssWidth = Math.max(1, rect.width)
       cssHeight = Math.max(1, rect.height)
-      const pixelWidth = Math.max(1, Math.round(cssWidth * dpr))
-      const pixelHeight = Math.max(1, Math.round(cssHeight * dpr))
+      const scale = gl && pipeline && !contextLost ? RENDER_SCALE : dpr
+      const pixelWidth = Math.max(1, Math.round(cssWidth * scale))
+      const pixelHeight = Math.max(1, Math.round(cssHeight * scale))
       if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
         canvas.width = pixelWidth
         canvas.height = pixelHeight
@@ -379,13 +383,10 @@ export function AcousticCaustics({ phase, className }: AcousticCausticsProps) {
       }
     }
 
-    const tick = (now: number) => {
-      if (!isVisible || reduceMotion || contextLost) {
-        rafId = 0
-        return
-      }
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) * 0.001))
-      lastNow = now
+    const stepAndRender = (now: number) => {
+      const dt = Math.min(0.1, Math.max(0.001, (now - lastSimNow) * 0.001))
+      lastSimNow = now
+      lastRender = now
 
       const target = PHASE_TARGETS[phaseRef.current]
       const phaseEase = 1 - Math.exp(-dt * 3.5)
@@ -399,6 +400,16 @@ export function AcousticCaustics({ phase, className }: AcousticCausticsProps) {
 
       simTime += dt * curSpeed
       renderFrame(simTime, curEnergy)
+    }
+
+    const tick = (now: number) => {
+      rafId = 0
+      if (!isVisible || !pageVisible || reduceMotion || contextLost) {
+        return
+      }
+      if (now - lastRender >= 32) {
+        stepAndRender(now)
+      }
       rafId = requestAnimationFrame(tick)
     }
 
@@ -409,8 +420,9 @@ export function AcousticCaustics({ phase, className }: AcousticCausticsProps) {
         renderStatic()
         return
       }
-      if (isVisible && rafId === 0) {
-        lastNow = performance.now()
+      if (isVisible && pageVisible && rafId === 0) {
+        lastSimNow = performance.now()
+        lastRender = -Infinity
         rafId = requestAnimationFrame(tick)
       }
     }
@@ -457,8 +469,10 @@ export function AcousticCaustics({ phase, className }: AcousticCausticsProps) {
       resize()
       if (reduceMotion) {
         renderStatic()
-      } else if (!isVisible) {
+      } else if (!isVisible || !pageVisible) {
         renderFrame(simTime, curEnergy)
+      } else {
+        stepAndRender(performance.now())
       }
     })
     ro.observe(canvas)
@@ -468,7 +482,7 @@ export function AcousticCaustics({ phase, className }: AcousticCausticsProps) {
         const nextVisible = entry.isIntersecting
         if (nextVisible === isVisible) return
         isVisible = nextVisible
-        if (isVisible) {
+        if (isVisible && pageVisible) {
           startLoop()
         } else {
           stopLoop()
@@ -477,6 +491,16 @@ export function AcousticCaustics({ phase, className }: AcousticCausticsProps) {
       { threshold: 0.02 },
     )
     io.observe(canvas)
+
+    const onVisibilityChange = () => {
+      pageVisible = !document.hidden
+      if (pageVisible && isVisible) {
+        startLoop()
+      } else {
+        stopLoop()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
 
     const onMotionChange = (e: MediaQueryListEvent) => {
       reduceMotion = e.matches
@@ -501,6 +525,7 @@ export function AcousticCaustics({ phase, className }: AcousticCausticsProps) {
       stopLoop()
       ro.disconnect()
       io.disconnect()
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       motionQuery.removeEventListener('change', onMotionChange)
       pointerTarget.removeEventListener('pointermove', onPointerMove)
       pointerTarget.removeEventListener('pointerleave', onPointerLeave)

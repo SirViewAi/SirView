@@ -119,7 +119,7 @@ export function FeatureCards() {
           {/* 02 — Sessiz Kabuk */}
           <Card
             data-card
-            className="flex flex-col justify-between gap-0 rounded-2xl border border-ink/[0.13] bg-cream-soft/94 p-5 ring-0 backdrop-blur-[2px] transition-colors hover:border-ink/25 sm:p-6 lg:col-span-6"
+            className="flex flex-col justify-between gap-0 rounded-2xl border border-ink/[0.13] bg-cream-soft/96 p-5 ring-0 transition-colors hover:border-ink/25 sm:p-6 lg:col-span-6"
           >
             <div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -161,7 +161,7 @@ export function FeatureCards() {
           {/* 03 — Yerel Bellek */}
           <Card
             data-card
-            className="flex flex-col justify-between gap-0 rounded-2xl border border-ink/[0.13] bg-cream-soft/94 p-5 ring-0 backdrop-blur-[2px] transition-colors hover:border-ink/25 sm:p-6 lg:col-span-6"
+            className="flex flex-col justify-between gap-0 rounded-2xl border border-ink/[0.13] bg-cream-soft/96 p-5 ring-0 transition-colors hover:border-ink/25 sm:p-6 lg:col-span-6"
           >
             <div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

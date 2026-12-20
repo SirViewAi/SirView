@@ -1,7 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Tooltip from '@mui/material/Tooltip'
 import { Maximize2, Pause, Play } from 'lucide-react'
-import { MediaLightbox, type LightboxMedia } from '@/components/MediaLightbox'
+import type { LightboxMedia } from '@/components/MediaLightbox'
+
+const MediaLightbox = lazy(() =>
+  import('@/components/MediaLightbox').then((m) => ({
+    default: m.MediaLightbox,
+  })),
+)
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
@@ -138,7 +144,11 @@ export function OrchestratorShowcase({ className }: { className?: string }) {
         className="pointer-events-none absolute inset-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
       />
 
-      <MediaLightbox media={lightbox} onClose={() => setLightbox(null)} />
+      {lightbox && (
+        <Suspense fallback={null}>
+          <MediaLightbox media={lightbox} onClose={() => setLightbox(null)} />
+        </Suspense>
+      )}
     </div>
   )
 }

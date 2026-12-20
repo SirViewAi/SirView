@@ -1,24 +1,33 @@
 import { useEffect, useRef } from 'react'
-import { sampleOceanLight, smoothstep } from '@/lib/oceanField'
+import { sampleOceanLight, smoothstep, type OceanGlyph } from '@/lib/oceanField'
 import { cn } from '@/lib/utils'
 
-// Pre-computed warm-ink monochrome RGBA buckets (32 steps) for zero per-cell string allocation.
-const ALPHA_STEPS = 32
-const INK_RGBA: string[] = []
-for (let i = 0; i <= ALPHA_STEPS; i++) {
-  const a = (i / ALPHA_STEPS).toFixed(3)
-  INK_RGBA.push(`rgba(20,20,18,${a})`)
+// Pre-computed warm-ink monochrome RGBA buckets (16 steps) for the sprite atlas.
+const ALPHA_BUCKETS = 16
+const GLYPHS: readonly OceanGlyph[] = ['·', '~', '≈']
+const GLYPH_INDEX: Record<OceanGlyph, number> = {
+  '·': 0,
+  '~': 1,
+  '≈': 2,
 }
 
+const INK_RGBA: readonly string[] = Array.from({ length: ALPHA_BUCKETS }, (_, i) => {
+  const a = 0.03 + (i / (ALPHA_BUCKETS - 1)) * 0.69
+  return `rgba(20,20,18,${a.toFixed(3)})`
+})
+
 function pickBucket(alpha: number): number {
-  return Math.max(0, Math.min(ALPHA_STEPS, Math.round(alpha * ALPHA_STEPS)))
+  return Math.max(
+    0,
+    Math.min(ALPHA_BUCKETS - 1, Math.round(((alpha - 0.03) / 0.69) * (ALPHA_BUCKETS - 1))),
+  )
 }
 
 /**
  * Directional-light sculpted Unicode ocean surface on 2D canvas.
- * Renders a calm, evenly spaced monospace matrix (`·`) where broad rolling
- * wave swells catch angled light (`~`) and peak into crisp specular ridges (`≈`).
- * Pauses offscreen via IntersectionObserver and honors prefers-reduced-motion.
+ * Uses a pre-rendered offscreen glyph sprite atlas (16 alpha buckets × 3 glyphs)
+ * so every cell blits via drawImage with zero per-frame text shaping.
+ * Pauses offscreen, on hidden tabs, and honors prefers-reduced-motion.
  */
 export function OceanWave({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -34,20 +43,67 @@ export function OceanWave({ className }: { className?: string }) {
     let dpr = 1
     let rafId = 0
     let isVisible = true
+    let pageVisible = !document.hidden
+    let running = false
+    let disposed = false
     let startTime = performance.now()
     let elapsedAtPause = 0
+    let lastDraw = -Infinity
+
+    let atlasCanvas: HTMLCanvasElement | null = null
+    let atlasCompact: boolean | null = null
+    let atlasDpr = 0
+    let tilePxW = 0
+    let tilePxH = 0
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     let reduceMotion = motionQuery.matches
+
+    const ensureAtlas = (compact: boolean) => {
+      if (atlasCanvas && atlasCompact === compact && atlasDpr === dpr) return
+
+      const cellX = compact ? 15 : 19
+      const cellY = compact ? 17 : 21
+      const fontSize = compact ? 12 : 14
+
+      tilePxW = Math.max(1, Math.ceil(cellX * dpr))
+      tilePxH = Math.max(1, Math.ceil(cellY * dpr))
+
+      if (!atlasCanvas) atlasCanvas = document.createElement('canvas')
+      atlasCanvas.width = ALPHA_BUCKETS * tilePxW
+      atlasCanvas.height = GLYPHS.length * tilePxH
+
+      const actx = atlasCanvas.getContext('2d')
+      if (!actx) return
+
+      actx.clearRect(0, 0, atlasCanvas.width, atlasCanvas.height)
+      actx.font = `500 ${fontSize * dpr}px "IBM Plex Mono", ui-monospace, Menlo, monospace`
+      actx.textAlign = 'center'
+      actx.textBaseline = 'middle'
+
+      for (let g = 0; g < GLYPHS.length; g++) {
+        const glyph = GLYPHS[g]
+        const cy = g * tilePxH + tilePxH * 0.5
+        for (let b = 0; b < ALPHA_BUCKETS; b++) {
+          actx.fillStyle = INK_RGBA[b]
+          const cx = b * tilePxW + tilePxW * 0.5
+          actx.fillText(glyph, cx, cy)
+        }
+      }
+
+      atlasCompact = compact
+      atlasDpr = dpr
+    }
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
       width = Math.max(1, rect.width)
       height = Math.max(1, rect.height)
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       canvas.width = Math.round(width * dpr)
       canvas.height = Math.round(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ensureAtlas(width < 640)
     }
 
     const drawFrame = (t: number) => {
@@ -55,24 +111,19 @@ export function OceanWave({ className }: { className?: string }) {
       if (width < 2 || height < 2) return
 
       const compact = width < 640
-      // Generous monospace pitch matching crisp gallery-grade ASCII wave typography
       const cellX = compact ? 15 : 19
       const cellY = compact ? 17 : 21
-      const fontSize = compact ? 12 : 14
+      ensureAtlas(compact)
+      if (!atlasCanvas) return
 
       const cols = Math.ceil(width / cellX)
       const rows = Math.ceil(height / cellY)
       // Aspect-corrected world scale so wave crests keep natural ocean proportions
       const scale = 2.65 / Math.max(360, height)
 
-      ctx.font = `500 ${fontSize}px "IBM Plex Mono", ui-monospace, Menlo, monospace`
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-
-      let lastBucket = -1
-
       for (let row = 0; row < rows; row++) {
-        const py = (row + 0.5) * cellY
+        const y = row * cellY
+        const py = y + cellY * 0.5
         const yNorm = py / height
         // Soft top/bottom vignette so the ocean transitions seamlessly across section borders
         const vFade =
@@ -82,7 +133,8 @@ export function OceanWave({ className }: { className?: string }) {
         const wy = py * scale
 
         for (let col = 0; col < cols; col++) {
-          const px = (col + 0.5) * cellX
+          const x = col * cellX
+          const px = x + cellX * 0.5
           const xNorm = px / width
           const hFade =
             smoothstep(0.0, 0.06, xNorm) * (1 - smoothstep(0.94, 1.0, xNorm))
@@ -95,16 +147,27 @@ export function OceanWave({ className }: { className?: string }) {
           if (alpha < 0.03) continue
 
           const bucket = pickBucket(alpha)
-          if (bucket !== lastBucket) {
-            ctx.fillStyle = INK_RGBA[bucket]
-            lastBucket = bucket
-          }
-          ctx.fillText(sample.glyph, px, py)
+          const glyphIdx = GLYPH_INDEX[sample.glyph]
+          ctx.drawImage(
+            atlasCanvas,
+            bucket * tilePxW,
+            glyphIdx * tilePxH,
+            tilePxW,
+            tilePxH,
+            x,
+            y,
+            cellX,
+            cellY,
+          )
         }
       }
     }
 
     const stopLoop = () => {
+      if (running) {
+        elapsedAtPause += (performance.now() - startTime) * 0.001
+        running = false
+      }
       if (rafId !== 0) {
         cancelAnimationFrame(rafId)
         rafId = 0
@@ -112,12 +175,16 @@ export function OceanWave({ className }: { className?: string }) {
     }
 
     const tick = (now: number) => {
-      if (!isVisible || reduceMotion) {
-        rafId = 0
+      rafId = 0
+      if (!isVisible || !pageVisible || reduceMotion) {
+        running = false
         return
       }
-      const elapsed = elapsedAtPause + (now - startTime) * 0.001
-      drawFrame(elapsed)
+      if (now - lastDraw >= 40) {
+        lastDraw = now
+        const elapsed = elapsedAtPause + (now - startTime) * 0.001
+        drawFrame(elapsed)
+      }
       rafId = requestAnimationFrame(tick)
     }
 
@@ -127,8 +194,10 @@ export function OceanWave({ className }: { className?: string }) {
         drawFrame(1.4)
         return
       }
-      if (isVisible && rafId === 0) {
+      if (isVisible && pageVisible && !running) {
+        running = true
         startTime = performance.now()
+        lastDraw = -Infinity
         rafId = requestAnimationFrame(tick)
       }
     }
@@ -137,10 +206,25 @@ export function OceanWave({ className }: { className?: string }) {
     drawFrame(1.4)
     startLoop()
 
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (disposed) return
+        atlasCompact = null
+        ensureAtlas(width < 640)
+        if (reduceMotion || !isVisible || !pageVisible) {
+          drawFrame(reduceMotion ? 1.4 : elapsedAtPause || 1.4)
+        }
+      })
+    }
+
     const ro = new ResizeObserver(() => {
       resize()
-      if (reduceMotion || !isVisible) {
-        drawFrame(1.4)
+      if (reduceMotion || !isVisible || !pageVisible) {
+        drawFrame(reduceMotion ? 1.4 : elapsedAtPause || 1.4)
+      } else {
+        const now = performance.now()
+        lastDraw = now
+        drawFrame(elapsedAtPause + (now - startTime) * 0.001)
       }
     })
     ro.observe(canvas)
@@ -149,11 +233,8 @@ export function OceanWave({ className }: { className?: string }) {
       ([entry]) => {
         const nextVisible = entry.isIntersecting
         if (nextVisible === isVisible) return
-        if (!nextVisible && rafId !== 0) {
-          elapsedAtPause += (performance.now() - startTime) * 0.001
-        }
         isVisible = nextVisible
-        if (isVisible) {
+        if (isVisible && pageVisible) {
           startLoop()
         } else {
           stopLoop()
@@ -162,6 +243,16 @@ export function OceanWave({ className }: { className?: string }) {
       { threshold: 0.02 },
     )
     io.observe(canvas)
+
+    const onVisibilityChange = () => {
+      pageVisible = !document.hidden
+      if (pageVisible && isVisible) {
+        startLoop()
+      } else {
+        stopLoop()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
 
     const onMotionChange = (e: MediaQueryListEvent) => {
       reduceMotion = e.matches
@@ -175,9 +266,11 @@ export function OceanWave({ className }: { className?: string }) {
     motionQuery.addEventListener('change', onMotionChange)
 
     return () => {
+      disposed = true
       stopLoop()
       ro.disconnect()
       io.disconnect()
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       motionQuery.removeEventListener('change', onMotionChange)
     }
   }, [])
@@ -188,6 +281,7 @@ export function OceanWave({ className }: { className?: string }) {
       data-testid="ocean-wave-canvas"
       aria-hidden="true"
       className={cn(className)}
+      style={{ display: 'block', contain: 'layout paint' }}
     />
   )
 }

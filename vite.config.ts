@@ -19,7 +19,30 @@ export default defineConfig({
     hmr: process.env.DISABLE_HMR !== 'true',
   },
   build: {
-    // MUI + motion + GSAP tek sayfada; gzip ~230 kB.
+    // MUI + motion + GSAP ayrıştırılmış vendor parçaları.
     chunkSizeWarningLimit: 900,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              tags: ['$initial'],
+            },
+            {
+              name: 'mui-vendor',
+              test: /node_modules[\\/](@mui|@emotion)[\\/]/,
+              tags: ['$initial'],
+            },
+            {
+              name: 'motion-vendor',
+              test: /node_modules[\\/](motion|framer-motion|gsap|lenis)[\\/]/,
+              tags: ['$initial'],
+            },
+          ],
+        },
+      },
+    },
   },
 })

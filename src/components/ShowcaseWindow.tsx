@@ -1,7 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Tooltip from '@mui/material/Tooltip'
 import { Maximize2, Pause, Play } from 'lucide-react'
-import { MediaLightbox, type LightboxMedia } from '@/components/MediaLightbox'
+import type { LightboxMedia } from '@/components/MediaLightbox'
+
+const MediaLightbox = lazy(() =>
+  import('@/components/MediaLightbox').then((m) => ({
+    default: m.MediaLightbox,
+  })),
+)
 import { gsap } from '@/lib/gsap'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -173,7 +179,11 @@ export function ShowcaseWindow({ className }: { className?: string }) {
         <span>{t.showcase.rightMeta}</span>
       </div>
 
-      <MediaLightbox media={lightbox} onClose={() => setLightbox(null)} />
+      {lightbox && (
+        <Suspense fallback={null}>
+          <MediaLightbox media={lightbox} onClose={() => setLightbox(null)} />
+        </Suspense>
+      )}
     </div>
   )
 }
