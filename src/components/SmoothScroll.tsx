@@ -33,7 +33,13 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   return (
     <ReactLenis
       root
-      options={{ autoRaf: false, lerp: 0.1, smoothWheel: true, anchors: true }}
+      options={{
+        autoRaf: false,
+        lerp: 0.1,
+        smoothWheel: true,
+        // Sabit gezinme çubuğu için pay: Lenis hedefin scroll-margin-top değerini kullanır.
+        anchors: true,
+      }}
     >
       <LenisGsapBridge />
       {children}
