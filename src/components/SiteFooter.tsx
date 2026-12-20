@@ -1,17 +1,35 @@
-import { ArrowUpRight } from 'lucide-react'
-import { OlnozMark } from '@/components/OlnozLogo'
+import type { MouseEvent } from 'react'
+import { ArrowUp, ArrowUpRight } from 'lucide-react'
+import { useLenis } from 'lenis/react'
 import { Logo } from '@/components/Logo'
+import { OlnozMark } from '@/components/OlnozLogo'
 import { GITHUB_URL, OLNOZ_VERSION } from '@/lib/content'
 import { useI18n } from '@/lib/i18n'
 
 export function SiteFooter() {
-  const { t } = useI18n()
-  const navItems = [
-    { href: '#olnoz', label: t.nav.olnoz },
-    { href: '#akis', label: t.nav.akis },
-    { href: '#ses', label: t.nav.ses },
-    { href: '#atolye', label: t.nav.atolye },
-  ]
+  const { lang, t } = useI18n()
+  const isTr = lang === 'tr'
+  const lenis = useLenis()
+
+  const scrollToHash = (e: MouseEvent<HTMLAnchorElement | HTMLButtonElement>, href: string) => {
+    e.preventDefault()
+    if (href === '#top') {
+      if (lenis) {
+        lenis.scrollTo(0, { duration: 1.0 })
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+      return
+    }
+    const target = document.querySelector<HTMLElement>(href)
+    if (!target) return
+    if (lenis) {
+      lenis.scrollTo(target, { offset: -64, duration: 1.05 })
+    } else {
+      target.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
+
   return (
     <footer className="relative border-t border-white/[0.1] bg-void text-cream">
       <div className="mx-auto max-w-[1280px] px-4 pt-12 pb-8 sm:px-6 sm:pt-16">
@@ -19,6 +37,7 @@ export function SiteFooter() {
           <div className="max-w-xs">
             <a
               href="#top"
+              onClick={(e) => scrollToHash(e, '#top')}
               aria-label={t.nav.backTop}
               className="inline-flex items-center"
             >
@@ -37,40 +56,16 @@ export function SiteFooter() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-3 sm:gap-10">
+          <div className="grid grid-cols-2 gap-x-10 gap-y-8 sm:grid-cols-3 sm:gap-12">
             <div>
-              <p className="font-mono text-[12px] font-medium text-cream/68">
-                {t.footer.colPage}
-              </p>
-              <ul className="mt-3.5 space-y-2.5 text-[14px] font-medium">
-                {navItems.map((item) => (
-                  <li key={item.href}>
-                    <a
-                      href={item.href}
-                      className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="font-mono text-[12px] font-medium text-cream/68">
+              <p className="font-mono text-[12px] font-medium text-cream/65">
                 {t.footer.colOlnoz}
               </p>
               <ul className="mt-3.5 space-y-2.5 text-[14px] font-medium">
                 <li>
                   <a
-                    href="#kur"
-                    className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
-                  >
-                    {t.footer.linkInstall}
-                  </a>
-                </li>
-                <li>
-                  <a
                     href="#akis"
+                    onClick={(e) => scrollToHash(e, '#akis')}
                     className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
                   >
                     {t.footer.linkFlow}
@@ -79,18 +74,38 @@ export function SiteFooter() {
                 <li>
                   <a
                     href="#ses"
+                    onClick={(e) => scrollToHash(e, '#ses')}
                     className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
                   >
                     {t.footer.linkVoice}
                   </a>
                 </li>
+                <li>
+                  <a
+                    href="#olnoz"
+                    onClick={(e) => scrollToHash(e, '#olnoz')}
+                    className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
+                  >
+                    {t.footer.linkInstall}
+                  </a>
+                </li>
               </ul>
             </div>
+
             <div>
-              <p className="font-mono text-[12px] font-medium text-cream/68">
+              <p className="font-mono text-[12px] font-medium text-cream/65">
                 {t.footer.colCollective}
               </p>
               <ul className="mt-3.5 space-y-2.5 text-[14px] font-medium">
+                <li>
+                  <a
+                    href="#atolye"
+                    onClick={(e) => scrollToHash(e, '#atolye')}
+                    className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
+                  >
+                    {t.footer.linkWorkshop}
+                  </a>
+                </li>
                 <li>
                   <a
                     href={GITHUB_URL}
@@ -101,20 +116,28 @@ export function SiteFooter() {
                     GitHub <ArrowUpRight className="size-3.5" />
                   </a>
                 </li>
-                <li>
-                  <a
-                    href="#atolye"
-                    className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
-                  >
-                    {t.footer.linkWorkshop}
-                  </a>
-                </li>
               </ul>
+            </div>
+
+            <div className="col-span-2 sm:col-span-1">
+              <p className="font-mono text-[12px] font-medium text-cream/65">
+                {isTr ? 'Gezinme' : 'Navigation'}
+              </p>
+              <div className="mt-3.5">
+                <button
+                  type="button"
+                  onClick={(e) => scrollToHash(e, '#top')}
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/[0.14] bg-white/[0.04] px-3 py-2 font-mono text-[12px] font-medium whitespace-nowrap text-cream/86 transition-colors hover:border-white/28 hover:bg-white/[0.08] hover:text-cream"
+                >
+                  <ArrowUp className="size-3.5 text-rust-bright" />
+                  <span>{isTr ? 'Başa dön' : 'Back to top'}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-white/[0.1] pt-6 font-mono text-[12px] font-medium text-cream/68 sm:mt-14 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-white/[0.1] pt-6 font-mono text-[12px] font-medium text-cream/65 sm:mt-14 sm:flex-row sm:items-center sm:justify-between">
           <span>© 2026 SirView AI Engineering Collective</span>
           <span>{t.footer.rightNote}</span>
         </div>

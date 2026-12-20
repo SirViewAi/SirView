@@ -1,24 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pause, Play } from 'lucide-react'
+import Tooltip from '@mui/material/Tooltip'
+import { Maximize2, Pause, Play } from 'lucide-react'
+import { MediaLightbox, type LightboxMedia } from '@/components/MediaLightbox'
 import { gsap } from '@/lib/gsap'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 /**
  * Gerçek Olnoz PTY oturumundan kaydedilmiş video vitrini.
- * GSAP ScrollTrigger ile hafifçe açılır; tıklanınca duraklar/oynar.
+ * GSAP ScrollTrigger ile hafifçe açılır; oynat/duraklat ve MUI Dialog tam ekran inceleme sunar.
  */
 export function ShowcaseWindow({ className }: { className?: string }) {
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
   const wrapRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const userPausedRef = useRef(false)
+  const [lightbox, setLightbox] = useState<LightboxMedia | null>(null)
   const [prefersReduced] = useState(
     () =>
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
   const [playing, setPlaying] = useState(() => !prefersReduced)
+
+  const videoSrc = `${import.meta.env.BASE_URL}media/olnoz-oturum.mp4`
+  const posterSrc = `${import.meta.env.BASE_URL}media/olnoz-poster.jpg`
+  const expandLabel = lang === 'tr' ? 'Tam ekranda incele' : 'Inspect full screen'
 
   useEffect(() => {
     const video = videoRef.current
@@ -56,18 +63,18 @@ export function ShowcaseWindow({ className }: { className?: string }) {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         wrap,
-        { y: 36, scale: 0.968, rotateX: 5 },
+        { y: 26, scale: 0.974, rotateX: 4 },
         {
           y: 0,
           scale: 1,
           rotateX: 0,
           ease: 'none',
-          transformPerspective: 1400,
+          transformPerspective: 1500,
           transformOrigin: '50% 25%',
           scrollTrigger: {
             trigger: wrap,
             start: 'top bottom',
-            end: 'top 58%',
+            end: 'top 56%',
             scrub: 0.5,
           },
         },
@@ -99,8 +106,8 @@ export function ShowcaseWindow({ className }: { className?: string }) {
         <video
           ref={videoRef}
           className="block aspect-video w-full object-cover"
-          src={`${import.meta.env.BASE_URL}media/olnoz-oturum.mp4`}
-          poster={`${import.meta.env.BASE_URL}media/olnoz-poster.jpg`}
+          src={videoSrc}
+          poster={posterSrc}
           autoPlay={!prefersReduced}
           muted
           loop
@@ -111,33 +118,62 @@ export function ShowcaseWindow({ className }: { className?: string }) {
           onPause={() => setPlaying(false)}
           aria-label={t.showcase.aria}
         />
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={playing ? t.showcase.pause : t.showcase.play}
+
+        <div
           className={cn(
-            'absolute right-3 bottom-3 grid size-9 place-items-center rounded-lg border border-white/15 bg-black/65 text-cream backdrop-blur-md transition duration-150 hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-bright',
+            'absolute right-3 bottom-3 flex items-center gap-1.5 transition duration-150',
             playing
               ? 'opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100'
               : 'opacity-100',
           )}
         >
-          {playing ? (
-            <Pause className="size-3.5 fill-current" />
-          ) : (
-            <Play className="size-3.5 translate-x-px fill-current" />
-          )}
-        </button>
+          <Tooltip title={expandLabel}>
+            <button
+              type="button"
+              onClick={() =>
+                setLightbox({
+                  kind: 'video',
+                  src: videoSrc,
+                  poster: posterSrc,
+                  title: t.showcase.leftMeta,
+                  caption: t.showcase.rightMeta,
+                })
+              }
+              aria-label={expandLabel}
+              className="grid size-9 place-items-center rounded-lg border border-white/15 bg-black/70 text-cream backdrop-blur-md transition duration-150 hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-bright"
+            >
+              <Maximize2 className="size-3.5" />
+            </button>
+          </Tooltip>
+
+          <Tooltip title={playing ? t.showcase.pause : t.showcase.play}>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={playing ? t.showcase.pause : t.showcase.play}
+              className="grid size-9 place-items-center rounded-lg border border-white/15 bg-black/70 text-cream backdrop-blur-md transition duration-150 hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-bright"
+            >
+              {playing ? (
+                <Pause className="size-3.5 fill-current" />
+              ) : (
+                <Play className="size-3.5 translate-x-px fill-current" />
+              )}
+            </button>
+          </Tooltip>
+        </div>
+
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
         />
       </div>
 
-      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-1 font-mono text-[12px] font-medium tabular-nums text-ink/75 [text-shadow:0_0_12px_#f4f2ed,0_0_5px_#f4f2ed]">
+      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-1 font-mono text-[12px] font-medium tabular-nums text-ink/75">
         <span>{t.showcase.leftMeta}</span>
         <span>{t.showcase.rightMeta}</span>
       </div>
+
+      <MediaLightbox media={lightbox} onClose={() => setLightbox(null)} />
     </div>
   )
 }
