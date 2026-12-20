@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { ArrowUpRight } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { CRAFT, GITHUB_URL } from '@/lib/content'
 import { gsap } from '@/lib/gsap'
 
@@ -91,15 +93,15 @@ export function AtolyeSection() {
               ))}
             </dl>
 
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="group mt-7 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-cream px-5 text-[14px] font-semibold whitespace-nowrap text-ink transition-colors duration-150 hover:bg-white sm:mt-8 sm:w-auto"
+            <Button
+              asChild
+              className="group mt-7 h-11 w-full rounded-lg bg-cream px-5 text-[14px] font-semibold text-ink hover:bg-white sm:mt-8 sm:w-auto"
             >
-              GitHub'da SirView
-              <ArrowUpRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+                GitHub'da SirView
+                <ArrowUpRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            </Button>
 
             <p className="mt-4 font-mono text-[12px] font-medium text-cream/72">
               github.com/SirViewAi · Olnoz bu kolektifin amiral gemisi CLI ajanı.
@@ -121,9 +123,12 @@ export function AtolyeSection() {
                     <h3 className="text-[18.5px] font-semibold tracking-[-0.02em] text-cream sm:text-[21px]">
                       {row.title}
                     </h3>
-                    <span className="font-mono text-[12px] font-medium text-cream/72">
+                    <Badge
+                      variant="outline"
+                      className="h-auto rounded-full border-white/15 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[11.5px] font-medium text-cream/80"
+                    >
                       {row.tag}
-                    </span>
+                    </Badge>
                   </div>
                   <p className="mt-2.5 max-w-xl text-[14.5px] leading-relaxed text-cream/80">
                     {row.desc}

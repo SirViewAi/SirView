@@ -1,5 +1,7 @@
 import { ArrowUpRight, Check, Copy } from 'lucide-react'
 import { motion, useReducedMotion, type Variants } from 'motion/react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { CopySnackbar } from '@/components/CopySnackbar'
 import { useCopy } from '@/lib/useCopy'
 import { DotWave } from '@/components/DotWave'
@@ -56,9 +58,12 @@ export function Hero() {
             <span aria-hidden="true" className="text-ink/35">
               /
             </span>
-            <span className="font-mono text-[12px] font-medium tabular-nums text-ink/75">
+            <Badge
+              variant="outline"
+              className="h-auto rounded-full border-ink/15 bg-cream-soft/80 px-2 py-0.5 font-mono text-[11.5px] font-medium tabular-nums text-ink/80"
+            >
               {OLNOZ_VERSION}
-            </span>
+            </Badge>
             <span aria-hidden="true" className="hidden text-ink/35 sm:inline">
               ·
             </span>
@@ -85,8 +90,10 @@ export function Hero() {
             variants={item}
             className="mt-7 flex w-full max-w-[420px] flex-col items-stretch justify-center gap-3 sm:mt-8 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center"
           >
-            <button
+            <motion.button
               type="button"
+              whileHover={reduce ? undefined : { y: -1 }}
+              whileTap={reduce ? undefined : { scale: 0.985 }}
               onClick={() => void copy(INSTALL_COMMAND)}
               aria-label="Kurulum komutunu panoya kopyala"
               className="group inline-flex h-11 w-full items-center justify-between gap-2.5 rounded-lg border border-ink/[0.16] bg-cream-soft/95 pr-2.5 pl-4 font-mono text-[12px] font-medium text-ink shadow-xs transition-colors duration-150 hover:border-ink/30 hover:bg-white sm:w-auto sm:justify-start sm:text-[12.5px]"
@@ -104,15 +111,15 @@ export function Hero() {
                   <Copy className="size-3.5" />
                 )}
               </span>
-            </button>
+            </motion.button>
 
             <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3">
-              <a
-                href="#olnoz"
-                className="inline-flex h-11 items-center justify-center rounded-lg bg-ink px-5 text-[14px] font-semibold whitespace-nowrap shrink-0 text-cream transition-colors duration-150 hover:bg-ink/85"
+              <Button
+                asChild
+                className="h-11 rounded-lg bg-ink px-5 text-[14px] font-semibold text-cream hover:bg-ink/85"
               >
-                Akışı incele
-              </a>
+                <a href="#olnoz">Akışı incele</a>
+              </Button>
 
               <a
                 href={GITHUB_URL}

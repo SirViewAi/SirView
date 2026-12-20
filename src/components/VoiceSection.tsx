@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import Slider from '@mui/material/Slider'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { AsciiSpiral, type VoicePhase } from '@/components/AsciiSpiral'
 import { cn } from '@/lib/utils'
 
@@ -63,6 +65,7 @@ function OlnozEyes({ phase }: { phase: VoicePhase }) {
 }
 
 export function VoiceSection() {
+  const reduce = useReducedMotion()
   const [phase, setPhase] = useState<VoicePhase>('listening')
   const [amplitude, setAmplitude] = useState(100)
 
@@ -75,7 +78,6 @@ export function VoiceSection() {
   }
 
   const listening = phase === 'listening'
-  const fillPct = ((amplitude - AMP_MIN) / (AMP_MAX - AMP_MIN)) * 100
 
   return (
     <section
@@ -191,7 +193,17 @@ export function VoiceSection() {
                         listening ? 'voice-caret opacity-100' : 'opacity-0',
                       )}
                     />
-                    {PROMPT_TEXT[phase]}
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={phase}
+                        initial={reduce ? false : { opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={reduce ? undefined : { opacity: 0, y: -4 }}
+                        transition={{ duration: 0.18 }}
+                      >
+                        {PROMPT_TEXT[phase]}
+                      </motion.span>
+                    </AnimatePresence>
                   </span>
                 </div>
 
@@ -256,28 +268,51 @@ export function VoiceSection() {
                   ))}
                 </div>
 
-                {/* İnce 1px taban rayı + aktif kısım */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 h-[2px] bg-white/20"
-                >
-                  <div
-                    className="h-full bg-cream/85"
-                    style={{ width: `${fillPct}%` }}
-                  />
-                </div>
-
-                <input
-                  id="spiral-amplitude"
-                  type="range"
+                <Slider
+                  aria-label="Sarmal açılımı"
                   min={AMP_MIN}
                   max={AMP_MAX}
                   step={1}
                   value={amplitude}
-                  onChange={(e) => setAmplitude(Number(e.target.value))}
-                  aria-label="Sarmal açılımı"
-                  aria-valuetext={`%${amplitude}`}
-                  className="precision-fader relative z-10 h-9 w-full sm:h-6"
+                  onChange={(_, v) => setAmplitude(typeof v === 'number' ? v : v[0])}
+                  getAriaValueText={(v) => `%${v}`}
+                  slotProps={{ input: { id: 'spiral-amplitude' } }}
+                  sx={{
+                    position: 'relative',
+                    zIndex: 10,
+                    color: '#f3f1ec',
+                    height: 2,
+                    padding: '13px 0',
+                    '& .MuiSlider-rail': {
+                      height: 2,
+                      opacity: 1,
+                      backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                      borderRadius: 1,
+                    },
+                    '& .MuiSlider-track': {
+                      height: 2,
+                      border: 'none',
+                      backgroundColor: 'rgba(243, 241, 236, 0.88)',
+                      borderRadius: 1,
+                    },
+                    '& .MuiSlider-thumb': {
+                      width: 10,
+                      height: 16,
+                      borderRadius: '2px',
+                      backgroundColor: '#f3f1ec',
+                      border: '1px solid rgba(20, 20, 19, 0.7)',
+                      boxShadow: '0 0 0 1px rgba(226, 112, 63, 0.35), 0 2px 6px rgba(0, 0, 0, 0.5)',
+                      transition: 'box-shadow 150ms ease, background-color 150ms ease, transform 150ms ease',
+                      '&:hover, &.Mui-focusVisible': {
+                        backgroundColor: '#ffffff',
+                        boxShadow: '0 0 0 4px rgba(226, 112, 63, 0.28), 0 0 12px rgba(226, 112, 63, 0.45)',
+                      },
+                      '&.Mui-active': {
+                        backgroundColor: '#e2703f',
+                        boxShadow: '0 0 0 5px rgba(226, 112, 63, 0.32)',
+                      },
+                    },
+                  }}
                 />
               </div>
 

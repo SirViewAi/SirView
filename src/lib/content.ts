@@ -16,7 +16,7 @@ export const FEATURES = [
     num: '001',
     title: 'Flow Orkestratörü',
     tag: '/orkestrator',
-    desc: "Start'tan PASS'a görsel düğüm grafiği. Kodlayıcı, Testçi ve Denetçi düğümlerini fareyle seç; akışı terminalden hiç çıkmadan kur.",
+    desc: "Start'tan paralel ajan gruplarına görsel düğüm grafiği. Build, Audit ve Release gruplarını fareyle kur, NVIDIA modellerine tek tuşla bağla.",
   },
   {
     num: '002',
@@ -30,61 +30,6 @@ export const FEATURES = [
     tag: '~/.olnoz/memory.sqlite',
     desc: 'Oturumlar, checkpoints ve derlenmiş rutinler makinede kalır. Kalıcı hafıza SQLite üzerinde çalışır; hiçbir tur buluta gitmek zorunda değil.',
   },
-] as const
-
-export const GALLERY = [
-  {
-    id: 'akis',
-    tab: 'Akış',
-    title: 'Flow Orkestratörü',
-    src: '/media/olnoz-akis.jpg',
-    meta: '/orkestrator · 150×42 PTY',
-    desc: 'Start → Kodlayıcı → Testçi → Karar? → Denetçi → End. Düğümler fareyle seçilir, sağ panel seçili düğümün modunu gösterir.',
-  },
-  {
-    id: 'sohbet',
-    tab: 'Sohbet',
-    title: 'Yazılı sohbet',
-    src: '/media/olnoz-sohbet.jpg',
-    meta: 'olnoz · 2.8 sn',
-    desc: 'Yanıt akış halinde gelir; araç çağrıları ve onay kapıları aynı ekranda kalır. Efor ve model durumu alt satırda görünür.',
-  },
-  {
-    id: 'komutlar',
-    tab: 'Komutlar',
-    title: '28 slash komut',
-    src: '/media/olnoz-komutlar.jpg',
-    meta: '/help',
-    desc: '/model, /talk, /rewind, /fork, /mcp, /doctor, /skill ve daha fazlası tek tabloda. Her komutun Türkçe kısayolu var.',
-  },
-  {
-    id: 'giris',
-    tab: 'Giriş',
-    title: 'Giriş ekranı',
-    src: '/media/olnoz-giris.jpg',
-    meta: 'olnoz v0.4.2 · yerel',
-    desc: 'Son oturumlar, model ve efor durumu tek bakışta. Çıplak `olnoz` yazmak yeterli.',
-  },
-] as const
-
-export const SLASH_COMMANDS = [
-  { cmd: '/orkestrator', desc: 'Görsel düğüm akış tuvalini açar' },
-  { cmd: '/model', desc: 'Yerel veya uzak model ve sağlayıcı seçer' },
-  { cmd: '/talk', desc: 'Whisper + yerel TTS sesli moda geçer' },
-  { cmd: '/rewind', desc: 'Önceki checkpoint anına atomik döner' },
-  { cmd: '/mcp', desc: 'MCP araç sunucularını bağlar veya kapatır' },
-  { cmd: '/effort', desc: 'Akıl yürütme derinliğini ve bütçesini ayarlar' },
-] as const
-
-export const EXTRA_COMMANDS = [
-  '/fork',
-  '/skills',
-  '/diff',
-  '/compact',
-  '/doctor',
-  '/permissions',
-  '/status',
-  '/help',
 ] as const
 
 export const CRAFT = [

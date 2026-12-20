@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
+import { Badge } from '@/components/ui/badge'
+import { Card } from '@/components/ui/card'
 import { DotWave } from '@/components/DotWave'
-import { OrchestratorDemo } from '@/components/OrchestratorDemo'
+import { OrchestratorShowcase } from '@/components/OrchestratorShowcase'
 import { FEATURES } from '@/lib/content'
 import { gsap } from '@/lib/gsap'
 
@@ -90,9 +92,9 @@ export function FeatureCards() {
         {/* Mimari ızgara: üstte tam genişlik gerçek Olnoz Flow Orkestratörü + altta iki eş katman kartı */}
         <div className="mt-8 grid gap-5 sm:mt-12 lg:grid-cols-12">
           {/* 01 — Flow Orkestratörü (tam genişlik kamera takipli TUI vitrini) */}
-          <article
+          <Card
             data-card
-            className="flex flex-col overflow-hidden rounded-2xl border border-ink/15 bg-panel text-cream lg:col-span-12"
+            className="flex flex-col gap-0 overflow-hidden rounded-2xl border border-ink/15 bg-panel py-0 text-cream ring-0 transition-colors hover:border-white/25 lg:col-span-12"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] px-4 py-3.5 sm:px-6 sm:py-4">
               <div className="flex items-baseline gap-2.5 sm:gap-3">
@@ -105,28 +107,33 @@ export function FeatureCards() {
               </div>
               <div className="flex items-center gap-3 font-mono text-[12px] font-medium text-cream/75">
                 <span className="hidden sm:inline">
-                  canlı kamera takibi · 6 → 10 düğüm
+                  gerçek PTY · 3 paralel ajan grubu · 30.1 sn · 1920×1080
                 </span>
                 <span aria-hidden="true" className="hidden text-white/30 sm:inline">
                   ·
                 </span>
-                <span className="text-cream/92">{flow.tag}</span>
+                <Badge
+                  variant="outline"
+                  className="h-auto rounded-full border-white/15 bg-white/[0.05] px-2.5 py-0.5 font-mono text-[11.5px] font-medium text-cream/90"
+                >
+                  {flow.tag}
+                </Badge>
               </div>
             </div>
 
-            <OrchestratorDemo />
+            <OrchestratorShowcase />
 
             <div className="border-t border-white/[0.1] px-4 py-4 sm:px-6 sm:py-5">
               <p className="max-w-3xl text-[14.5px] leading-relaxed text-cream/84">
                 {flow.desc}
               </p>
             </div>
-          </article>
+          </Card>
 
           {/* 02 — Sessiz Kabuk */}
-          <article
+          <Card
             data-card
-            className="flex flex-col justify-between rounded-2xl border border-ink/[0.13] bg-cream-soft/94 p-5 backdrop-blur-[2px] sm:p-6 lg:col-span-6"
+            className="flex flex-col justify-between gap-0 rounded-2xl border border-ink/[0.13] bg-cream-soft/94 p-5 ring-0 backdrop-blur-[2px] transition-colors hover:border-ink/25 sm:p-6 lg:col-span-6"
           >
             <div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -138,9 +145,12 @@ export function FeatureCards() {
                     {shell.title}
                   </h3>
                 </div>
-                <span className="font-mono text-[12px] font-medium tabular-nums text-ink/70">
+                <Badge
+                  variant="outline"
+                  className="h-auto rounded-full border-ink/15 bg-cream/80 px-2.5 py-0.5 font-mono text-[11.5px] font-medium tabular-nums text-ink/75"
+                >
                   {shell.tag}
-                </span>
+                </Badge>
               </div>
 
               <p className="mt-3.5 text-[14.5px] leading-relaxed text-ink/80">
@@ -163,12 +173,12 @@ export function FeatureCards() {
                 </div>
               ))}
             </dl>
-          </article>
+          </Card>
 
           {/* 03 — Yerel Bellek */}
-          <article
+          <Card
             data-card
-            className="flex flex-col justify-between rounded-2xl border border-ink/[0.13] bg-cream-soft/94 p-5 backdrop-blur-[2px] sm:p-6 lg:col-span-6"
+            className="flex flex-col justify-between gap-0 rounded-2xl border border-ink/[0.13] bg-cream-soft/94 p-5 ring-0 backdrop-blur-[2px] transition-colors hover:border-ink/25 sm:p-6 lg:col-span-6"
           >
             <div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -180,9 +190,12 @@ export function FeatureCards() {
                     {memory.title}
                   </h3>
                 </div>
-                <span className="truncate font-mono text-[12px] font-medium text-ink/70">
+                <Badge
+                  variant="outline"
+                  className="h-auto max-w-full truncate rounded-full border-ink/15 bg-cream/80 px-2.5 py-0.5 font-mono text-[11.5px] font-medium text-ink/75"
+                >
                   {memory.tag}
-                </span>
+                </Badge>
               </div>
 
               <p className="mt-3.5 text-[14.5px] leading-relaxed text-ink/80">
@@ -208,7 +221,7 @@ export function FeatureCards() {
                 </div>
               ))}
             </div>
-          </article>
+          </Card>
         </div>
       </div>
     </section>

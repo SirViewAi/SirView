@@ -1,28 +1,76 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { CopySnackbar } from '@/components/CopySnackbar'
-import { useCopy } from '@/lib/useCopy'
+import { OceanWave } from '@/components/OceanWave'
 import { OlnozMark } from '@/components/OlnozLogo'
-import {
-  EXTRA_COMMANDS,
-  GALLERY,
-  INSTALL_COMMAND,
-  OLNOZ_VERSION,
-  SLASH_COMMANDS,
-} from '@/lib/content'
-import { cn } from '@/lib/utils'
+import { INSTALL_COMMAND, OLNOZ_VERSION } from '@/lib/content'
+import { gsap } from '@/lib/gsap'
+import { useCopy } from '@/lib/useCopy'
 
-type TabId = (typeof GALLERY)[number]['id']
+const COMMAND_ROWS = [
+  {
+    key: 'setup',
+    num: '01',
+    command: INSTALL_COMMAND,
+    hint: 'kurulum',
+    toast: 'Kurulum komutu kopyalandı',
+    ariaLabel: 'Kurulum komutunu kopyala',
+  },
+  {
+    key: 'launch',
+    num: '02',
+    command: 'olnoz',
+    hint: 'giriş ekranı',
+    toast: 'Başlatma komutu kopyalandı',
+    ariaLabel: 'olnoz komutunu kopyala',
+  },
+  {
+    key: 'talk',
+    num: '03',
+    command: 'olnoz talk --no-wake',
+    hint: 'doğrudan sesli mod',
+    toast: 'Sesli mod komutu kopyalandı',
+    ariaLabel: 'Sesli mod komutunu kopyala',
+  },
+] as const
 
 export function CliSection() {
   const reduce = useReducedMotion()
-  const [tab, setTab] = useState<TabId>('akis')
+  const sectionRef = useRef<HTMLElement>(null)
+  const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const [copiedLabel, setCopiedLabel] = useState('Komut kopyalandı')
-  const active = GALLERY.find((g) => g.id === tab) ?? GALLERY[0]
   const { copied, copy, dismiss } = useCopy()
 
-  const handleCopy = (value: string, label: string) => {
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const ctx = gsap.context(() => {
+      const card = section.querySelector('[data-install-card]')
+      if (!card) return
+      gsap.fromTo(
+        card,
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: card, start: 'top 86%', once: true },
+        },
+      )
+    }, section)
+
+    return () => ctx.revert()
+  }, [])
+
+  const handleCopy = (key: string, value: string, label: string) => {
+    setCopiedKey(key)
     setCopiedLabel(label)
     void copy(value)
   }
@@ -30,218 +78,90 @@ export function CliSection() {
   return (
     <section
       id="olnoz"
-      className="relative scroll-mt-16 bg-cream py-16 sm:py-28"
+      ref={sectionRef}
+      className="relative isolate scroll-mt-16 overflow-hidden border-t border-ink/[0.08] bg-cream py-24 sm:py-36"
     >
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+      <OceanWave className="pointer-events-none absolute inset-0 -z-10 h-full w-full" />
+
+      <div className="mx-auto max-w-2xl px-4 text-center sm:px-6">
         <motion.div
-          initial={reduce ? false : { opacity: 0, y: 20 }}
+          initial={reduce ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.35 }}
+          viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
         >
-          <div>
-            <p className="flex items-center gap-2 font-mono text-[12px] font-medium text-rust">
-              <OlnozMark mono className="h-3.5 w-auto" />
-              <span>03 · Olnoz CLI · {OLNOZ_VERSION}</span>
-            </p>
-            <h2 className="mt-2.5 max-w-2xl text-[clamp(1.9rem,4.4vw,3.45rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-balance text-ink sm:mt-3">
-              Tek kabuk, tam kontrol.
-            </h2>
-          </div>
-          <p className="max-w-sm text-[15px] leading-relaxed text-ink/80 md:pb-1">
-            Olnoz terminali terk etmeden çalışır: düğüm grafiğini fareyle kur,
-            komutları slash menüsünden seç, sesli moda tek komutla geç.
+          <p className="inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium text-rust">
+            <OlnozMark mono className="h-3.5 w-auto" />
+            <span>03 · Kurulum · {OLNOZ_VERSION}</span>
+          </p>
+
+          <h2 className="mt-3 text-[clamp(2rem,4.6vw,3.4rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-balance text-ink">
+            Tek kabuk, iki adım.
+          </h2>
+
+          <p className="mx-auto mt-3.5 max-w-xl text-[15.5px] leading-relaxed text-ink/78">
+            Bağımlılıkları indirir, SHA-256 ile doğrular ve yerel kabuğu açar.
+          </p>
+
+          <Card
+            id="kur"
+            data-install-card
+            className="mt-10 scroll-mt-24 gap-0 overflow-hidden rounded-2xl border border-ink/[0.12] bg-cream/88 py-0 text-left shadow-[0_28px_72px_-36px_rgba(20,20,19,0.22)] ring-0 backdrop-blur-md"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/[0.09] px-5 py-3.5">
+              <span className="text-[13.5px] font-semibold tracking-[-0.01em] text-ink">
+                Kurulum
+              </span>
+              <Badge
+                variant="outline"
+                className="h-auto rounded-full border-ink/15 bg-cream-soft/80 px-2.5 py-0.5 font-mono text-[11.5px] font-medium text-ink/75"
+              >
+                Apache-2.0 · Erken erişim
+              </Badge>
+            </div>
+
+            <div className="divide-y divide-ink/[0.09]">
+              {COMMAND_ROWS.map((row) => {
+                const isRowCopied = copied && copiedKey === row.key
+                return (
+                  <div
+                    key={row.key}
+                    className="flex items-center gap-3 py-3 pr-2.5 pl-5"
+                  >
+                    <span className="font-mono text-[12px] font-semibold tabular-nums text-rust">
+                      {row.num}
+                    </span>
+                    <code className="min-w-0 flex-1 truncate font-mono text-[13px] font-medium text-ink">
+                      <span className="select-none text-ink/45">$ </span>
+                      {row.command}
+                    </code>
+                    <span className="hidden font-mono text-[11.5px] font-medium text-ink/62 sm:inline">
+                      {row.hint}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => handleCopy(row.key, row.command, row.toast)}
+                      aria-label={row.ariaLabel}
+                      className="size-9 shrink-0 rounded-lg text-ink/68 hover:bg-ink/[0.06] hover:text-ink"
+                    >
+                      {isRowCopied ? (
+                        <Check className="size-4 text-rust" />
+                      ) : (
+                        <Copy className="size-4" />
+                      )}
+                    </Button>
+                  </div>
+                )
+              })}
+            </div>
+          </Card>
+
+          <p className="mt-5 font-mono text-[12px] font-medium tracking-[-0.01em] text-ink/68">
+            Yerel öncelikli · SHA-256 doğrulamalı · 28 slash komut (/help)
           </p>
         </motion.div>
-
-        <div className="mt-9 grid items-stretch gap-7 sm:mt-12 lg:grid-cols-12 lg:gap-6">
-          {/* Sol sütun: kutusuz mimari kurulum + yapısal slash komut dizini */}
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col justify-between gap-8 lg:col-span-5"
-          >
-            {/* Kurulum bloğu */}
-            <div id="kur" className="scroll-mt-24">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="text-[16.5px] font-semibold tracking-[-0.015em] text-ink">
-                  Kurulum
-                </h3>
-                <span className="font-mono text-[12px] font-medium text-ink/70">
-                  Apache-2.0 · Erken erişim
-                </span>
-              </div>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-ink/80">
-                Kaynak şu an özel depoda. Çalışma kopyasında iki adım yeterli:
-              </p>
-
-              {/* Tek birleşik terminal komut yüzeyi (iç içe kutu yok) */}
-              <div className="mt-4 divide-y divide-ink/[0.11] overflow-hidden rounded-xl border border-ink/[0.15] bg-cream-soft">
-                <div className="flex items-center gap-3 py-2.5 pr-2 pl-4">
-                  <span className="font-mono text-[12px] font-semibold tabular-nums text-rust">
-                    01
-                  </span>
-                  <code className="min-w-0 flex-1 truncate font-mono text-[12.5px] font-medium text-ink">
-                    <span className="select-none text-ink/50">$ </span>
-                    {INSTALL_COMMAND}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleCopy(INSTALL_COMMAND, 'Kurulum komutu kopyalandı')
-                    }
-                    aria-label="Kurulum komutunu kopyala"
-                    className="grid size-9 shrink-0 place-items-center rounded-md text-ink/70 transition-colors duration-150 hover:bg-ink/[0.06] hover:text-ink"
-                  >
-                    {copied ? (
-                      <Check className="size-4 text-rust" />
-                    ) : (
-                      <Copy className="size-4" />
-                    )}
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-3 px-4 py-3">
-                  <span className="font-mono text-[12px] font-semibold tabular-nums text-rust">
-                    02
-                  </span>
-                  <code className="min-w-0 flex-1 font-mono text-[12.5px] font-medium text-ink">
-                    <span className="select-none text-ink/50">$ </span>
-                    olnoz
-                  </code>
-                  <span className="font-mono text-[11.5px] font-medium text-ink/68">
-                    giriş ekranı
-                  </span>
-                </div>
-              </div>
-
-              <p className="mt-3 text-[13.5px] leading-relaxed text-ink/75">
-                İlk komut bağımlılıkları indirir ve SHA-256 ile doğrular.{' '}
-                <code className="font-mono text-[12.5px] font-medium text-ink">
-                  olnoz talk --no-wake
-                </code>{' '}
-                doğrudan sesli modu açar.
-              </p>
-            </div>
-
-            {/* Yapısal slash komut dizini (mobilde kırpılmadan alt alta, masaüstünde hizalı) */}
-            <div className="flex flex-1 flex-col justify-between">
-              <div>
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="text-[16.5px] font-semibold tracking-[-0.015em] text-ink">
-                    Slash komutlar
-                  </h3>
-                  <span className="font-mono text-[12px] font-medium tabular-nums text-ink/70">
-                    28 komut · /help
-                  </span>
-                </div>
-
-                <div className="mt-3 divide-y divide-ink/[0.11] border-y border-ink/[0.11]">
-                  {SLASH_COMMANDS.map((entry) => (
-                    <button
-                      key={entry.cmd}
-                      type="button"
-                      onClick={() =>
-                        handleCopy(entry.cmd, `${entry.cmd} kopyalandı`)
-                      }
-                      className="group flex w-full flex-col gap-0.5 py-2.5 text-left transition-colors duration-150 hover:bg-ink/[0.03] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
-                    >
-                      <span className="font-mono text-[13px] font-semibold whitespace-nowrap text-ink transition-colors group-hover:text-rust">
-                        {entry.cmd}
-                      </span>
-                      <span className="text-[13.5px] text-ink/78 sm:min-w-0 sm:truncate sm:text-right">
-                        {entry.desc}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <p className="mt-3.5 font-mono text-[12px] leading-relaxed font-medium tracking-[-0.01em] text-ink/68">
-                {EXTRA_COMMANDS.join(' · ')}
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Sağ sütun: gerçek PTY terminal ekranları */}
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.72, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7"
-          >
-            <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-ink/15 bg-panel text-cream">
-              {/* Keskin mimari sekme başlığı */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] px-3.5 py-3 sm:px-5">
-                <div
-                  role="tablist"
-                  aria-label="Olnoz ekranları"
-                  className="grid w-full grid-cols-4 items-center gap-1 rounded-lg bg-white/[0.06] p-1 sm:inline-flex sm:w-auto"
-                >
-                  {GALLERY.map((g) => (
-                    <button
-                      key={g.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={tab === g.id}
-                      onClick={() => setTab(g.id)}
-                      className={cn(
-                        'rounded-md px-2 py-1.5 text-center text-[12.5px] font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 sm:px-3',
-                        tab === g.id
-                          ? 'bg-cream text-ink'
-                          : 'text-cream/78 hover:text-cream',
-                      )}
-                    >
-                      {g.tab}
-                    </button>
-                  ))}
-                </div>
-
-                <span className="hidden font-mono text-[12px] font-medium tabular-nums text-cream/72 sm:inline">
-                  150×42 PTY görüntüsü
-                </span>
-              </div>
-
-              {/* Ekran görüntüsü çerçevesi */}
-              <div className="relative aspect-video overflow-hidden bg-[#0a0a09]">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.img
-                    key={active.id}
-                    src={active.src}
-                    alt={`${active.title} — Olnoz terminal ekran görüntüsü`}
-                    referrerPolicy="no-referrer"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.22, ease: 'easeOut' }}
-                    className="absolute inset-0 h-full w-full object-cover"
-                    loading="lazy"
-                    draggable={false}
-                  />
-                </AnimatePresence>
-              </div>
-
-              {/* Açıklama alt şeridi */}
-              <div className="flex flex-1 flex-col justify-center gap-2 border-t border-white/[0.1] px-4 py-4 sm:px-6 sm:py-5">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 className="text-[17px] font-semibold tracking-[-0.015em] text-cream">
-                    {active.title}
-                  </h3>
-                  <span className="font-mono text-[12px] font-medium tabular-nums text-rust-bright">
-                    {active.meta}
-                  </span>
-                </div>
-                <p className="max-w-xl text-[14.5px] leading-relaxed text-cream/82">
-                  {active.desc}
-                </p>
-              </div>
-            </div>
-          </motion.div>
-        </div>
       </div>
 
       <CopySnackbar open={copied} onClose={dismiss} message={copiedLabel} />

@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { motion } from 'motion/react'
+import { Button } from '@/components/ui/button'
 import { GITHUB_URL, NAV } from '@/lib/content'
 import { Logo } from '@/components/Logo'
+import { cn } from '@/lib/utils'
+
+const SECTION_IDS = ['akis', 'ses', 'olnoz', 'atolye'] as const
 
 export function SiteNav() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [activeId, setActiveId] = useState('')
+  const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
     if (!menuOpen) return
@@ -15,8 +22,52 @@ export function SiteNav() {
     return () => window.removeEventListener('keydown', onKey)
   }, [menuOpen])
 
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY
+      setScrolled(y > 24)
+      if (y < 120) setActiveId('')
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+
+    const targets = SECTION_IDS.map((id) => document.getElementById(id)).filter(
+      (el): el is HTMLElement => el !== null,
+    )
+    if (targets.length === 0) {
+      return () => window.removeEventListener('scroll', onScroll)
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (window.scrollY < 120) {
+          setActiveId('')
+          return
+        }
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        if (visible[0]?.target.id) {
+          setActiveId(visible[0].target.id)
+        }
+      },
+      { rootMargin: '-32% 0px -52% 0px', threshold: [0, 0.2, 0.5] },
+    )
+
+    for (const el of targets) observer.observe(el)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [])
+
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-ink/[0.1] bg-cream/92 backdrop-blur-md">
+    <header
+      className={cn(
+        'fixed inset-x-0 top-0 z-50 border-b bg-cream/92 backdrop-blur-md transition-colors duration-200',
+        scrolled ? 'border-ink/[0.18]' : 'border-ink/[0.1]',
+      )}
+    >
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6">
         <a
           href="#top"
@@ -31,25 +82,43 @@ export function SiteNav() {
           aria-label="Bölümler"
           className="hidden items-center gap-7 md:flex"
         >
-          {NAV.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="relative py-1 text-[14px] font-medium whitespace-nowrap shrink-0 text-ink/80 transition-colors duration-150 hover:text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-200 hover:after:scale-x-100"
-            >
-              {item.label}
-            </a>
-          ))}
+          {NAV.map((item) => {
+            const isActive = activeId === item.href.slice(1)
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? 'location' : undefined}
+                className={cn(
+                  'relative py-1 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-ink',
+                  isActive
+                    ? 'text-ink'
+                    : 'text-ink/80 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-200 hover:after:scale-x-100',
+                )}
+              >
+                {item.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active"
+                    className="absolute inset-x-0 -bottom-0.5 h-[1.5px] bg-rust"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  />
+                )}
+              </a>
+            )
+          })}
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          <a
-            href="#kur"
-            onClick={() => setMenuOpen(false)}
-            className="inline-flex h-9 items-center rounded-lg bg-ink px-4 text-[13px] font-semibold whitespace-nowrap shrink-0 text-cream transition-colors duration-150 hover:bg-ink/85"
+          <Button
+            asChild
+            size="sm"
+            className="h-9 rounded-lg bg-ink px-4 text-[13px] font-semibold text-cream hover:bg-ink/85"
           >
-            Kurulum
-          </a>
+            <a href="#kur" onClick={() => setMenuOpen(false)}>
+              Kurulum
+            </a>
+          </Button>
 
           <button
             type="button"
