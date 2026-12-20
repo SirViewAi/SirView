@@ -1,4 +1,5 @@
 export const GITHUB_URL = 'https://github.com/SirViewAi/SirView'
+export const DISCORD_URL = 'https://discord.gg/W67XSE7SwY'
 export const OLNOZ_VERSION = 'v0.4.2'
 
 /** Kaynaktan ilk kurulum: bağımlılıkları indirir ve doğrular. */

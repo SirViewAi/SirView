@@ -1,9 +1,10 @@
 import type { MouseEvent } from 'react'
 import { ArrowUp, ArrowUpRight } from 'lucide-react'
 import { useLenis } from 'lenis/react'
+import { DiscordIcon } from '@/components/DiscordIcon'
 import { Logo } from '@/components/Logo'
 import { OlnozMark } from '@/components/OlnozLogo'
-import { GITHUB_URL, OLNOZ_VERSION } from '@/lib/content'
+import { DISCORD_URL, GITHUB_URL, OLNOZ_VERSION } from '@/lib/content'
 import { useI18n } from '@/lib/i18n'
 
 export function SiteFooter() {
@@ -113,6 +114,17 @@ export function SiteFooter() {
                     className="inline-flex items-center gap-1 py-0.5 text-cream/84 transition-colors hover:text-cream"
                   >
                     GitHub <ArrowUpRight className="size-3.5" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={DISCORD_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 py-0.5 text-cream/84 transition-colors hover:text-cream"
+                  >
+                    <DiscordIcon className="size-3.5" />
+                    Discord <ArrowUpRight className="size-3.5" />
                   </a>
                 </li>
               </ul>

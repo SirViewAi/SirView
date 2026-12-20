@@ -1,13 +1,15 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import Drawer from '@mui/material/Drawer'
+import Tooltip from '@mui/material/Tooltip'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { useLenis } from 'lenis/react'
 import { motion } from 'motion/react'
+import { DiscordIcon } from '@/components/DiscordIcon'
 import { Button } from '@/components/ui/button'
 import { LanguageMenu } from '@/components/LanguageMenu'
 import { Logo } from '@/components/Logo'
 import { isDarkSection, NAV_ORDER } from '@/lib/catalog'
-import { GITHUB_URL } from '@/lib/content'
+import { DISCORD_URL, GITHUB_URL } from '@/lib/content'
 import { ScrollTrigger } from '@/lib/gsap'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -167,6 +169,22 @@ export function SiteNav() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <Tooltip title="Discord">
+            <a
+              href={DISCORD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Discord"
+              className={cn(
+                'grid size-9 place-items-center rounded-lg border transition-colors duration-200',
+                darkHeader
+                  ? 'border-white/[0.16] bg-white/[0.06] text-cream/90 hover:border-white/30 hover:bg-white/[0.11] hover:text-cream'
+                  : 'border-ink/14 bg-cream-soft/90 text-ink/85 hover:border-ink/28 hover:bg-white hover:text-ink',
+              )}
+            >
+              <DiscordIcon className="size-4" />
+            </a>
+          </Tooltip>
           <LanguageMenu dark={darkHeader} />
           <Button
             asChild
@@ -302,6 +320,26 @@ export function SiteNav() {
                     )}
                   >
                     <span>GitHub</span>
+                    <ArrowUpRight className="size-4 opacity-70" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={DISCORD_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMenuOpen(false)}
+                    className={cn(
+                      'flex min-h-[52px] items-center justify-between text-[15.5px] font-medium transition-colors',
+                      darkHeader
+                        ? 'text-cream hover:text-rust-bright'
+                        : 'text-ink hover:text-rust',
+                    )}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <DiscordIcon className="size-4 opacity-75" />
+                      Discord
+                    </span>
                     <ArrowUpRight className="size-4 opacity-70" />
                   </a>
                 </li>
