@@ -1,9 +1,17 @@
 import { ArrowUpRight } from 'lucide-react'
 import { OlnozMark } from '@/components/OlnozLogo'
 import { Logo } from '@/components/Logo'
-import { GITHUB_URL, NAV, OLNOZ_VERSION } from '@/lib/content'
+import { GITHUB_URL, OLNOZ_VERSION } from '@/lib/content'
+import { useI18n } from '@/lib/i18n'
 
 export function SiteFooter() {
+  const { t } = useI18n()
+  const navItems = [
+    { href: '#olnoz', label: t.nav.olnoz },
+    { href: '#akis', label: t.nav.akis },
+    { href: '#ses', label: t.nav.ses },
+    { href: '#atolye', label: t.nav.atolye },
+  ]
   return (
     <footer className="relative border-t border-white/[0.1] bg-void text-cream">
       <div className="mx-auto max-w-[1280px] px-4 pt-12 pb-8 sm:px-6 sm:pt-16">
@@ -11,14 +19,13 @@ export function SiteFooter() {
           <div className="max-w-xs">
             <a
               href="#top"
-              aria-label="SirView — başa dön"
+              aria-label={t.nav.backTop}
               className="inline-flex items-center"
             >
               <Logo className="text-cream" markClassName="text-rust-bright" />
             </a>
             <p className="mt-4 text-[14px] leading-relaxed text-cream/78">
-              AI engineering collective: kuantizasyon araştırması, GGUF byte
-              cerrahisi, açık kaynak AI araçları.
+              {t.footer.desc}
             </p>
             <p className="mt-4 inline-flex items-center gap-2 font-mono text-[12px] font-medium text-cream/78">
               <OlnozMark className="h-3 w-auto" />
@@ -33,10 +40,10 @@ export function SiteFooter() {
           <div className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-3 sm:gap-10">
             <div>
               <p className="font-mono text-[12px] font-medium text-cream/68">
-                Sayfa
+                {t.footer.colPage}
               </p>
               <ul className="mt-3.5 space-y-2.5 text-[14px] font-medium">
-                {NAV.map((item) => (
+                {navItems.map((item) => (
                   <li key={item.href}>
                     <a
                       href={item.href}
@@ -50,7 +57,7 @@ export function SiteFooter() {
             </div>
             <div>
               <p className="font-mono text-[12px] font-medium text-cream/68">
-                Olnoz
+                {t.footer.colOlnoz}
               </p>
               <ul className="mt-3.5 space-y-2.5 text-[14px] font-medium">
                 <li>
@@ -58,7 +65,7 @@ export function SiteFooter() {
                     href="#kur"
                     className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
                   >
-                    Kurulum
+                    {t.footer.linkInstall}
                   </a>
                 </li>
                 <li>
@@ -66,7 +73,7 @@ export function SiteFooter() {
                     href="#akis"
                     className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
                   >
-                    Flow Orkestratörü
+                    {t.footer.linkFlow}
                   </a>
                 </li>
                 <li>
@@ -74,14 +81,14 @@ export function SiteFooter() {
                     href="#ses"
                     className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
                   >
-                    Sesli mod
+                    {t.footer.linkVoice}
                   </a>
                 </li>
               </ul>
             </div>
             <div>
               <p className="font-mono text-[12px] font-medium text-cream/68">
-                Kolektif
+                {t.footer.colCollective}
               </p>
               <ul className="mt-3.5 space-y-2.5 text-[14px] font-medium">
                 <li>
@@ -99,7 +106,7 @@ export function SiteFooter() {
                     href="#atolye"
                     className="inline-block py-0.5 text-cream/84 transition-colors hover:text-cream"
                   >
-                    Atölye
+                    {t.footer.linkWorkshop}
                   </a>
                 </li>
               </ul>
@@ -109,7 +116,7 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col gap-2 border-t border-white/[0.1] pt-6 font-mono text-[12px] font-medium text-cream/68 sm:mt-14 sm:flex-row sm:items-center sm:justify-between">
           <span>© 2026 SirView AI Engineering Collective</span>
-          <span>Olnoz terminal-native CLI kod ajanı · Türkçe</span>
+          <span>{t.footer.rightNote}</span>
         </div>
       </div>
     </footer>

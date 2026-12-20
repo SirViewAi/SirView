@@ -2,27 +2,10 @@ import { useState } from 'react'
 import Slider from '@mui/material/Slider'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { AsciiSpiral, type VoicePhase } from '@/components/AsciiSpiral'
+import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-const PROMPT_TEXT: Record<VoicePhase, string> = {
-  listening: 'Dinliyorum...',
-  paused: 'Duraklatıldı...',
-  stopped: 'Beklemede...',
-}
-
-const STATE_LABEL: Record<VoicePhase, string> = {
-  listening: 'Dinliyor',
-  paused: 'Duraklatıldı',
-  stopped: 'Bekliyor',
-}
-
-const SHORTCUTS = [
-  { key: 'Tab', label: 'orkestratör' },
-  { key: 'Ctrl+E', label: 'efor' },
-  { key: '/', label: 'komutlar' },
-  { key: 'F2', label: 'metrik' },
-  { key: 'Esc', label: 'sohbet' },
-] as const
+const SHORTCUT_KEYS = ['Tab', 'Ctrl+E', '/', 'F2', 'Esc'] as const
 
 const AMP_MIN = 30
 const AMP_MAX = 140
@@ -65,6 +48,7 @@ function OlnozEyes({ phase }: { phase: VoicePhase }) {
 }
 
 export function VoiceSection() {
+  const { t } = useI18n()
   const reduce = useReducedMotion()
   const [phase, setPhase] = useState<VoicePhase>('listening')
   const [amplitude, setAmplitude] = useState(100)
@@ -89,19 +73,17 @@ export function VoiceSection() {
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <p className="font-mono text-[12px] font-medium text-rust-bright">
-              02 · Sesli kabuk
+              {t.voice.eyebrow}
             </p>
             <h2 className="mt-2.5 text-[clamp(1.9rem,4.4vw,3.45rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-balance text-cream sm:mt-3">
-              Ekranı bırak, sesle devam et.
+              {t.voice.headline}
             </h2>
           </div>
           <p className="max-w-md text-[15px] leading-relaxed text-cream/82 md:pb-1">
             <code className="font-mono text-[13.5px] font-medium text-cream">
-              olnoz talk
+              {t.voice.subPrefix}
             </code>{' '}
-            mikrofonu dinler, Whisper yerelde metne döker, yanıt sesli okunur.
-            Sarmal konuşma ritmiyle akar; ortadaki kontrol çubuğu gerçek sesli
-            modun arayüzüdür.
+            {t.voice.subBody}
           </p>
         </div>
       </div>
@@ -117,11 +99,11 @@ export function VoiceSection() {
                 /
               </span>
               <span className="hidden text-cream/70 sm:inline">
-                whisper.cpp → yerel TTS
+                {t.voice.sceneRight}
               </span>
             </span>
             <span className="tabular-nums text-cream/90">
-              Durum: {STATE_LABEL[phase]}
+              {t.voice.statusLabel}: {t.voice.states[phase]}
             </span>
           </div>
         </div>
@@ -156,10 +138,10 @@ export function VoiceSection() {
                 onClick={toggleMain}
                 aria-label={
                   phase === 'listening'
-                    ? 'Dinlemeyi duraklat'
+                    ? t.voice.togglePause
                     : phase === 'paused'
-                      ? 'Dinlemeye devam et'
-                      : 'Dinlemeyi başlat'
+                      ? t.voice.toggleResume
+                      : t.voice.toggleStart
                 }
                 aria-pressed={listening}
                 className="voice-surface grid size-[52px] shrink-0 place-items-center rounded-full text-white transition duration-150 hover:bg-[#1a1c20]/95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust-bright sm:size-[58px]"
@@ -201,7 +183,7 @@ export function VoiceSection() {
                         exit={reduce ? undefined : { opacity: 0, y: -4 }}
                         transition={{ duration: 0.18 }}
                       >
-                        {PROMPT_TEXT[phase]}
+                        {t.voice.prompts[phase]}
                       </motion.span>
                     </AnimatePresence>
                   </span>
@@ -211,7 +193,7 @@ export function VoiceSection() {
                   type="button"
                   onClick={handleStopOrStart}
                   aria-label={
-                    phase === 'stopped' ? 'Dinlemeyi başlat' : 'Sesi durdur'
+                    phase === 'stopped' ? t.voice.startBtn : t.voice.stopBtn
                   }
                   className="grid size-[38px] shrink-0 place-items-center rounded-full bg-[#24262b] text-white ring-1 ring-white/[0.18] transition duration-150 hover:bg-[#30333a] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-bright sm:size-[42px]"
                 >
@@ -232,12 +214,12 @@ export function VoiceSection() {
         <div className="border-t border-white/[0.08] bg-[#0d0d0c]">
           <div className="mx-auto flex max-w-[1280px] flex-col gap-3.5 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[12px] font-medium text-cream/75 sm:gap-x-5">
-              {SHORTCUTS.map((s) => (
-                <span key={s.key} className="inline-flex items-center gap-1.5">
+              {SHORTCUT_KEYS.map((key, idx) => (
+                <span key={key} className="inline-flex items-center gap-1.5">
                   <kbd className="rounded border border-white/18 bg-white/[0.06] px-1.5 py-0.5 text-[11px] font-medium text-cream/95">
-                    {s.key}
+                    {key}
                   </kbd>
-                  <span>{s.label}</span>
+                  <span>{t.voice.shortcuts[idx]}</span>
                 </span>
               ))}
             </div>
@@ -248,7 +230,7 @@ export function VoiceSection() {
                 htmlFor="spiral-amplitude"
                 className="font-mono text-[12px] font-medium whitespace-nowrap text-cream/82"
               >
-                Sarmal genliği
+                {t.voice.ampLabel}
               </label>
 
               <div className="relative flex min-w-0 flex-1 items-center sm:w-48 sm:flex-none">
@@ -269,7 +251,7 @@ export function VoiceSection() {
                 </div>
 
                 <Slider
-                  aria-label="Sarmal açılımı"
+                  aria-label={t.voice.ampAria}
                   min={AMP_MIN}
                   max={AMP_MAX}
                   step={1}

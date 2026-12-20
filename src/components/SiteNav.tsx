@@ -2,16 +2,26 @@ import { useEffect, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Button } from '@/components/ui/button'
-import { GITHUB_URL, NAV } from '@/lib/content'
+import { LanguageMenu } from '@/components/LanguageMenu'
+import { GITHUB_URL } from '@/lib/content'
+import { useI18n } from '@/lib/i18n'
 import { Logo } from '@/components/Logo'
 import { cn } from '@/lib/utils'
 
 const SECTION_IDS = ['akis', 'ses', 'olnoz', 'atolye'] as const
 
 export function SiteNav() {
+  const { t } = useI18n()
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeId, setActiveId] = useState('')
   const [scrolled, setScrolled] = useState(false)
+
+  const navItems = [
+    { href: '#olnoz', label: t.nav.olnoz },
+    { href: '#akis', label: t.nav.akis },
+    { href: '#ses', label: t.nav.ses },
+    { href: '#atolye', label: t.nav.atolye },
+  ]
 
   useEffect(() => {
     if (!menuOpen) return
@@ -71,7 +81,7 @@ export function SiteNav() {
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6">
         <a
           href="#top"
-          aria-label="SirView — başa dön"
+          aria-label={t.nav.backTop}
           onClick={() => setMenuOpen(false)}
           className="inline-flex shrink-0 items-center whitespace-nowrap transition-opacity hover:opacity-75"
         >
@@ -79,10 +89,10 @@ export function SiteNav() {
         </a>
 
         <nav
-          aria-label="Bölümler"
+          aria-label={t.nav.sectionsAria}
           className="hidden items-center gap-7 md:flex"
         >
-          {NAV.map((item) => {
+          {navItems.map((item) => {
             const isActive = activeId === item.href.slice(1)
             return (
               <a
@@ -110,13 +120,14 @@ export function SiteNav() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <LanguageMenu />
           <Button
             asChild
             size="sm"
             className="h-9 rounded-lg bg-ink px-4 text-[13px] font-semibold text-cream hover:bg-ink/85"
           >
             <a href="#kur" onClick={() => setMenuOpen(false)}>
-              Kurulum
+              {t.nav.install}
             </a>
           </Button>
 
@@ -125,7 +136,7 @@ export function SiteNav() {
             onClick={() => setMenuOpen((o) => !o)}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-menu"
-            aria-label={menuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
+            aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
             className="grid size-10 place-items-center rounded-lg border border-ink/15 bg-cream-soft text-ink transition-colors hover:bg-white md:hidden"
           >
             {menuOpen ? <X className="size-4.5" /> : <Menu className="size-4.5" />}
@@ -137,11 +148,11 @@ export function SiteNav() {
       {menuOpen && (
         <nav
           id="mobile-nav-menu"
-          aria-label="Mobil menü"
+          aria-label={t.nav.mobileAria}
           className="border-t border-ink/[0.1] bg-cream/98 px-4 pt-2 pb-5 shadow-[0_24px_48px_-24px_rgba(18,18,17,0.28)] backdrop-blur-lg md:hidden"
         >
           <ul className="divide-y divide-ink/[0.08]">
-            {NAV.map((item) => (
+            {navItems.map((item) => (
               <li key={item.href}>
                 <a
                   href={item.href}

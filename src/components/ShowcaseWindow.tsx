@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { gsap } from '@/lib/gsap'
+import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 /**
@@ -8,6 +9,7 @@ import { cn } from '@/lib/utils'
  * GSAP ScrollTrigger ile hafifçe açılır; tıklanınca duraklar/oynar.
  */
 export function ShowcaseWindow({ className }: { className?: string }) {
+  const { t } = useI18n()
   const wrapRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const userPausedRef = useRef(false)
@@ -107,12 +109,12 @@ export function ShowcaseWindow({ className }: { className?: string }) {
           disablePictureInPicture
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
-          aria-label="Olnoz gerçek oturum kaydı: giriş ekranı, canlı NVIDIA sohbet, /talk sesli mod, /desktop ile uygulama açma, onay kapısı ve kapatma"
+          aria-label={t.showcase.aria}
         />
         <button
           type="button"
           onClick={toggle}
-          aria-label={playing ? 'Kaydı duraklat' : 'Kaydı oynat'}
+          aria-label={playing ? t.showcase.pause : t.showcase.play}
           className={cn(
             'absolute right-3 bottom-3 grid size-9 place-items-center rounded-lg border border-white/15 bg-black/65 text-cream backdrop-blur-md transition duration-150 hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-bright',
             playing
@@ -133,8 +135,8 @@ export function ShowcaseWindow({ className }: { className?: string }) {
       </div>
 
       <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-1 font-mono text-[12px] font-medium tabular-nums text-ink/75 [text-shadow:0_0_12px_#f4f2ed,0_0_5px_#f4f2ed]">
-        <span>Gerçek Olnoz · sohbet → /talk → /desktop</span>
-        <span>26.5 sn · 1920×1080 · İngilizce</span>
+        <span>{t.showcase.leftMeta}</span>
+        <span>{t.showcase.rightMeta}</span>
       </div>
     </div>
   )

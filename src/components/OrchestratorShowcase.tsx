@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
+import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 /**
@@ -8,6 +9,7 @@ import { cn } from '@/lib/utils'
  * iki paralel grup aynı tuvalde gösterilir.
  */
 export function OrchestratorShowcase({ className }: { className?: string }) {
+  const { t } = useI18n()
   const wrapRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const userPausedRef = useRef(false)
@@ -77,12 +79,12 @@ export function OrchestratorShowcase({ className }: { className?: string }) {
         disablePictureInPicture
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        aria-label="Olnoz Flow çoklu ajan grubu kaydı: üç paralel ajan grubu fareyle kurulur, kablolanır ve NVIDIA modeline bağlanır"
+        aria-label={t.features.card1Aria}
       />
       <button
         type="button"
         onClick={toggle}
-        aria-label={playing ? 'Kaydı duraklat' : 'Kaydı oynat'}
+        aria-label={playing ? t.features.card1Pause : t.features.card1Play}
         className={cn(
           'absolute right-3 bottom-3 grid size-9 place-items-center rounded-lg border border-white/15 bg-black/65 text-cream backdrop-blur-md transition duration-150 hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-bright',
           playing

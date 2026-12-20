@@ -8,6 +8,7 @@ import { DotWave } from '@/components/DotWave'
 import { OlnozMark } from '@/components/OlnozLogo'
 import { ShowcaseWindow } from '@/components/ShowcaseWindow'
 import { GITHUB_URL, INSTALL_COMMAND, OLNOZ_VERSION } from '@/lib/content'
+import { useI18n } from '@/lib/i18n'
 
 const container: Variants = {
   hidden: {},
@@ -24,6 +25,7 @@ const item: Variants = {
 }
 
 export function Hero() {
+  const { t } = useI18n()
   const reduce = useReducedMotion()
   const { copied, copy, dismiss } = useCopy()
 
@@ -67,23 +69,21 @@ export function Hero() {
             <span aria-hidden="true" className="hidden text-ink/35 sm:inline">
               ·
             </span>
-            <span className="hidden sm:inline">SirView terminal kod ajanı</span>
+            <span className="hidden sm:inline">{t.hero.eyebrow}</span>
           </motion.div>
 
           <motion.h1
             variants={item}
             className="mt-5 text-[clamp(2.2rem,6.4vw,4.85rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance text-ink sm:mt-6"
           >
-            Kodu terminalde, sessizce orkestre et.
+            {t.hero.headline}
           </motion.h1>
 
           <motion.p
             variants={item}
             className="mt-4 max-w-[600px] text-[15.5px] leading-[1.62] font-medium text-pretty text-ink/82 [text-shadow:0_0_16px_#f4f2ed,0_0_8px_#f4f2ed] sm:mt-5 sm:text-[17.5px]"
           >
-            Olnoz, SirView'ın terminal-native CLI kodlama ajanı. Görsel akış
-            orkestratörü, yerel bellek ve sesli kontrol — tek bir kabukta,
-            gürültüsüz.
+            {t.hero.sub}
           </motion.p>
 
           <motion.div
@@ -95,7 +95,7 @@ export function Hero() {
               whileHover={reduce ? undefined : { y: -1 }}
               whileTap={reduce ? undefined : { scale: 0.985 }}
               onClick={() => void copy(INSTALL_COMMAND)}
-              aria-label="Kurulum komutunu panoya kopyala"
+              aria-label={t.hero.copyAria}
               className="group inline-flex h-11 w-full items-center justify-between gap-2.5 rounded-lg border border-ink/[0.16] bg-cream-soft/95 pr-2.5 pl-4 font-mono text-[12px] font-medium text-ink shadow-xs transition-colors duration-150 hover:border-ink/30 hover:bg-white sm:w-auto sm:justify-start sm:text-[12.5px]"
             >
               <span className="flex min-w-0 items-center gap-2">
@@ -118,7 +118,7 @@ export function Hero() {
                 asChild
                 className="h-11 rounded-lg bg-ink px-5 text-[14px] font-semibold text-cream hover:bg-ink/85"
               >
-                <a href="#olnoz">Akışı incele</a>
+                <a href="#olnoz">{t.hero.exploreCta}</a>
               </Button>
 
               <a
@@ -127,7 +127,7 @@ export function Hero() {
                 rel="noreferrer"
                 className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-ink/15 bg-cream-soft/90 px-4 text-[14px] font-semibold whitespace-nowrap shrink-0 text-ink transition-colors duration-150 hover:border-ink/30 hover:bg-white sm:border-transparent sm:bg-transparent sm:px-3 sm:text-ink/82 sm:hover:border-transparent sm:hover:bg-transparent sm:hover:text-ink"
               >
-                GitHub
+                {t.hero.github}
                 <ArrowUpRight className="size-4 text-ink/65" />
               </a>
             </div>
@@ -139,7 +139,7 @@ export function Hero() {
         </div>
       </div>
 
-      <CopySnackbar open={copied} onClose={dismiss} message="Kurulum komutu kopyalandı" />
+      <CopySnackbar open={copied} onClose={dismiss} message={t.hero.copiedMsg} />
     </section>
   )
 }

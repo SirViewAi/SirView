@@ -5,20 +5,12 @@ import { DotWave } from '@/components/DotWave'
 import { OrchestratorShowcase } from '@/components/OrchestratorShowcase'
 import { FEATURES } from '@/lib/content'
 import { gsap } from '@/lib/gsap'
+import { useI18n } from '@/lib/i18n'
 
-const SHELL_SPECS = [
-  { key: 'ikili', val: 'Rust · tek çalıştırılabilir dosya' },
-  { key: 'onay', val: 'Araç çağrısı öncesi etkileşimli kapı' },
-  { key: 'dönüş', val: '/rewind ile atomik checkpoint' },
-] as const
-
-const MEMORY_TABLES = [
-  { name: 'sessions', detail: 'Oturum ve mesaj bağlamı', scope: 'yerel' },
-  { name: 'checkpoints', detail: 'Dosya anlık görüntüleri', scope: 'yerel' },
-  { name: 'routines', detail: 'Derlenmiş akış grafikleri', scope: 'yerel' },
-] as const
+const MEMORY_TABLE_NAMES = ['sessions', 'checkpoints', 'routines'] as const
 
 export function FeatureCards() {
+  const { t } = useI18n()
   const sectionRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -74,18 +66,17 @@ export function FeatureCards() {
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div data-reveal>
             <p className="font-mono text-[12px] font-medium text-rust [text-shadow:0_0_12px_#f4f2ed,0_0_5px_#f4f2ed]">
-              01 · Olnoz mimarisi
+              {t.features.eyebrow}
             </p>
             <h2 className="mt-2.5 text-[clamp(1.9rem,4.2vw,3.35rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-balance text-ink sm:mt-3">
-              Az gürültü, çok yetenek.
+              {t.features.headline}
             </h2>
           </div>
           <p
             data-reveal
             className="max-w-sm text-[15px] leading-relaxed font-medium text-ink/82 [text-shadow:0_0_14px_#f4f2ed,0_0_6px_#f4f2ed] md:pb-1"
           >
-            Üç katman, tek ikili: akışı kur, kabukta çalıştır, bellek makinede
-            kalsın.
+            {t.features.sub}
           </p>
         </div>
 
@@ -102,12 +93,12 @@ export function FeatureCards() {
                   01
                 </span>
                 <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-cream sm:text-[18px]">
-                  {flow.title}
+                  {t.features.items[0].title}
                 </h3>
               </div>
               <div className="flex items-center gap-3 font-mono text-[12px] font-medium text-cream/75">
                 <span className="hidden sm:inline">
-                  gerçek PTY · 3 paralel ajan grubu · 30.1 sn · 1920×1080
+                  {t.features.card1Meta}
                 </span>
                 <span aria-hidden="true" className="hidden text-white/30 sm:inline">
                   ·
@@ -125,7 +116,7 @@ export function FeatureCards() {
 
             <div className="border-t border-white/[0.1] px-4 py-4 sm:px-6 sm:py-5">
               <p className="max-w-3xl text-[14.5px] leading-relaxed text-cream/84">
-                {flow.desc}
+                {t.features.items[0].desc}
               </p>
             </div>
           </Card>
@@ -142,7 +133,7 @@ export function FeatureCards() {
                     02
                   </span>
                   <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-ink">
-                    {shell.title}
+                    {t.features.items[1].title}
                   </h3>
                 </div>
                 <Badge
@@ -154,12 +145,12 @@ export function FeatureCards() {
               </div>
 
               <p className="mt-3.5 text-[14.5px] leading-relaxed text-ink/80">
-                {shell.desc}
+                {t.features.items[1].desc}
               </p>
             </div>
 
             <dl className="mt-6 divide-y divide-ink/[0.1] border-t border-ink/[0.1]">
-              {SHELL_SPECS.map((spec) => (
+              {t.features.shellSpecs.map((spec) => (
                 <div
                   key={spec.key}
                   className="flex flex-col gap-0.5 py-2.5 text-[13.5px] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
@@ -187,7 +178,7 @@ export function FeatureCards() {
                     03
                   </span>
                   <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-ink">
-                    {memory.title}
+                    {t.features.items[2].title}
                   </h3>
                 </div>
                 <Badge
@@ -199,24 +190,24 @@ export function FeatureCards() {
               </div>
 
               <p className="mt-3.5 text-[14.5px] leading-relaxed text-ink/80">
-                {memory.desc}
+                {t.features.items[2].desc}
               </p>
             </div>
 
             <div className="mt-6 divide-y divide-ink/[0.1] border-t border-ink/[0.1]">
-              {MEMORY_TABLES.map((tbl) => (
+              {MEMORY_TABLE_NAMES.map((name, idx) => (
                 <div
-                  key={tbl.name}
+                  key={name}
                   className="flex items-baseline justify-between gap-3 py-2.5 text-[13.5px]"
                 >
                   <span className="shrink-0 font-mono text-[12px] font-semibold text-ink">
-                    {tbl.name}
+                    {name}
                   </span>
                   <span className="min-w-0 flex-1 truncate text-right text-ink/78">
-                    {tbl.detail}
+                    {t.features.memoryDetails[idx]}
                   </span>
                   <span className="shrink-0 font-mono text-[11.5px] font-medium text-rust">
-                    {tbl.scope}
+                    {t.features.memoryScope}
                   </span>
                 </div>
               ))}

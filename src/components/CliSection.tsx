@@ -9,40 +9,21 @@ import { OceanWave } from '@/components/OceanWave'
 import { OlnozMark } from '@/components/OlnozLogo'
 import { INSTALL_COMMAND, OLNOZ_VERSION } from '@/lib/content'
 import { gsap } from '@/lib/gsap'
+import { useI18n } from '@/lib/i18n'
 import { useCopy } from '@/lib/useCopy'
 
-const COMMAND_ROWS = [
-  {
-    key: 'setup',
-    num: '01',
-    command: INSTALL_COMMAND,
-    hint: 'kurulum',
-    toast: 'Kurulum komutu kopyalandı',
-    ariaLabel: 'Kurulum komutunu kopyala',
-  },
-  {
-    key: 'launch',
-    num: '02',
-    command: 'olnoz',
-    hint: 'giriş ekranı',
-    toast: 'Başlatma komutu kopyalandı',
-    ariaLabel: 'olnoz komutunu kopyala',
-  },
-  {
-    key: 'talk',
-    num: '03',
-    command: 'olnoz talk --no-wake',
-    hint: 'doğrudan sesli mod',
-    toast: 'Sesli mod komutu kopyalandı',
-    ariaLabel: 'Sesli mod komutunu kopyala',
-  },
+const COMMAND_KEYS = [
+  { key: 'setup', num: '01', command: INSTALL_COMMAND },
+  { key: 'launch', num: '02', command: 'olnoz' },
+  { key: 'talk', num: '03', command: 'olnoz talk --no-wake' },
 ] as const
 
 export function CliSection() {
+  const { t } = useI18n()
   const reduce = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
-  const [copiedLabel, setCopiedLabel] = useState('Komut kopyalandı')
+  const [copiedLabel, setCopiedLabel] = useState('')
   const { copied, copy, dismiss } = useCopy()
 
   useEffect(() => {
@@ -92,15 +73,15 @@ export function CliSection() {
         >
           <p className="inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium text-rust">
             <OlnozMark mono className="h-3.5 w-auto" />
-            <span>03 · Kurulum · {OLNOZ_VERSION}</span>
+            <span>{t.cli.eyebrow} · {OLNOZ_VERSION}</span>
           </p>
 
           <h2 className="mt-3 text-[clamp(2rem,4.6vw,3.4rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-balance text-ink">
-            Tek kabuk, iki adım.
+            {t.cli.headline}
           </h2>
 
           <p className="mx-auto mt-3.5 max-w-xl text-[15.5px] leading-relaxed text-ink/78">
-            Bağımlılıkları indirir, SHA-256 ile doğrular ve yerel kabuğu açar.
+            {t.cli.sub}
           </p>
 
           <Card
@@ -110,19 +91,20 @@ export function CliSection() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/[0.09] px-5 py-3.5">
               <span className="text-[13.5px] font-semibold tracking-[-0.01em] text-ink">
-                Kurulum
+                {t.cli.cardTitle}
               </span>
               <Badge
                 variant="outline"
                 className="h-auto rounded-full border-ink/15 bg-cream-soft/80 px-2.5 py-0.5 font-mono text-[11.5px] font-medium text-ink/75"
               >
-                Apache-2.0 · Erken erişim
+                {t.cli.licenseBadge}
               </Badge>
             </div>
 
             <div className="divide-y divide-ink/[0.09]">
-              {COMMAND_ROWS.map((row) => {
+              {COMMAND_KEYS.map((row, idx) => {
                 const isRowCopied = copied && copiedKey === row.key
+                const meta = t.cli.rows[idx]
                 return (
                   <div
                     key={row.key}
@@ -136,14 +118,14 @@ export function CliSection() {
                       {row.command}
                     </code>
                     <span className="hidden font-mono text-[11.5px] font-medium text-ink/62 sm:inline">
-                      {row.hint}
+                      {meta.label}
                     </span>
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      onClick={() => handleCopy(row.key, row.command, row.toast)}
-                      aria-label={row.ariaLabel}
+                      onClick={() => handleCopy(row.key, row.command, meta.copyMsg)}
+                      aria-label={meta.aria}
                       className="size-9 shrink-0 rounded-lg text-ink/68 hover:bg-ink/[0.06] hover:text-ink"
                     >
                       {isRowCopied ? (
@@ -159,7 +141,7 @@ export function CliSection() {
           </Card>
 
           <p className="mt-5 font-mono text-[12px] font-medium tracking-[-0.01em] text-ink/68">
-            Yerel öncelikli · SHA-256 doğrulamalı · 28 slash komut (/help)
+            {t.cli.footnote}
           </p>
         </motion.div>
       </div>
