@@ -69,7 +69,7 @@ export function FeatureCards() {
     }
   }, [lang])
 
-  const [flow, shell, memory] = FEATURES
+  const [, shell, memory] = FEATURES
 
   return (
     <section
@@ -113,34 +113,7 @@ export function FeatureCards() {
             data-card
             className="flex flex-col gap-0 overflow-hidden rounded-2xl border border-ink/15 bg-panel py-0 text-cream ring-0 transition-colors hover:border-white/25 lg:col-span-12"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] px-4 py-3.5 sm:px-6 sm:py-4">
-              <div className="flex items-baseline gap-2.5 sm:gap-3">
-                <span className="font-mono text-[12px] font-medium tabular-nums text-rust-bright">
-                  01
-                </span>
-                <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-cream sm:text-[18px]">
-                  {t.features.items[0].title}
-                </h3>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[12px] font-medium text-cream/72">
-                <span className="hidden sm:inline">{t.features.card1Meta}</span>
-                <span
-                  aria-hidden="true"
-                  className="hidden text-white/30 sm:inline"
-                >
-                  ·
-                </span>
-                <span className="text-rust-bright">{flow.tag}</span>
-              </div>
-            </div>
-
             <OrchestratorShowcase />
-
-            <div className="border-t border-white/[0.1] px-4 py-4 sm:px-6 sm:py-5">
-              <p className="max-w-3xl text-[14.5px] leading-relaxed text-cream/84">
-                {t.features.items[0].desc}
-              </p>
-            </div>
           </Card>
 
           {/* 02 — Sessiz Kabuk */}
