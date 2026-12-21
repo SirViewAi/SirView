@@ -1,6 +1,6 @@
 export const GITHUB_URL = 'https://github.com/SirViewAi/SirView'
 export const DISCORD_URL = 'https://discord.gg/N2bNmMHCqd'
-export const OLNOZ_VERSION = 'v0.4.2'
+export const OLNOZ_VERSION = 'v0.4.2-beta'
 
 /** Kaynaktan ilk kurulum: bağımlılıkları indirir ve doğrular. */
 export const INSTALL_COMMAND = 'cargo run -p olnoz-cli -- setup'
@@ -22,7 +22,7 @@ export const FEATURES = [
   {
     num: '002',
     title: 'Sessiz Kabuk',
-    tag: 'olnoz v0.4.2',
+    tag: 'olnoz v0.4.2-beta',
     desc: 'Rust ile yazılmış tek ikili: araç çağrıları, onay kapıları, checkpoint ve 28 slash komut. Modeli sen seç, gerisini kabuk halleder.',
   },
   {
