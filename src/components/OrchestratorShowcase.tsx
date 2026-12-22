@@ -117,7 +117,7 @@ export function OrchestratorShowcase({ className }: { className?: string }) {
               })
             }
             aria-label={expandLabel}
-            className="grid size-9 place-items-center rounded-lg border border-white/15 bg-black/70 text-cream backdrop-blur-md transition duration-150 hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-bright"
+            className="grid size-11 place-items-center rounded-lg border border-white/20 bg-void text-paper sm:size-10 transition duration-150 hover:bg-[#2f3431] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-bright"
           >
             <Maximize2 className="size-3.5" />
           </button>
@@ -128,7 +128,7 @@ export function OrchestratorShowcase({ className }: { className?: string }) {
             type="button"
             onClick={toggle}
             aria-label={playing ? t.features.card1Pause : t.features.card1Play}
-            className="grid size-9 place-items-center rounded-lg border border-white/15 bg-black/70 text-cream backdrop-blur-md transition duration-150 hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-bright"
+            className="grid size-11 place-items-center rounded-lg border border-white/20 bg-void text-paper sm:size-10 transition duration-150 hover:bg-[#2f3431] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-bright"
           >
             {playing ? (
               <Pause className="size-3.5 fill-current" />

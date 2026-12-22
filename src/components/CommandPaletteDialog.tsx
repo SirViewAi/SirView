@@ -25,14 +25,16 @@ const CATEGORY_IDS: readonly (SlashCommand['category'] | 'all')[] = [
 
 export function CommandPaletteDialog({
   open,
+  initialQuery = '',
   onClose,
 }: {
   open: boolean
+  initialQuery?: string
   onClose: () => void
 }) {
   const { lang, t } = useI18n()
   const isTr = lang === 'tr'
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(initialQuery)
   const [category, setCategory] = useState<SlashCommand['category'] | 'all'>('all')
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null)
   const { copied, copy, dismiss } = useCopy()
@@ -58,17 +60,17 @@ export function CommandPaletteDialog({
         slotProps={{
           backdrop: {
             sx: {
-              backgroundColor: 'rgba(10, 10, 9, 0.78)',
-              backdropFilter: 'blur(10px)',
+              backgroundColor: 'rgba(11, 13, 12, 0.82)',
             },
           },
           paper: {
             sx: {
-              bgcolor: '#111110',
-              color: '#f4f2ed',
-              borderRadius: '16px',
+              bgcolor: '#101210',
+              colorScheme: 'dark',
+              color: '#f1f2ee',
+              borderRadius: '6px',
               border: '1px solid rgba(255, 255, 255, 0.14)',
-              boxShadow: '0 36px 90px -24px rgba(0, 0, 0, 0.85)',
+              boxShadow: 'none',
               backgroundImage: 'none',
               overflow: 'hidden',
             },
@@ -77,15 +79,15 @@ export function CommandPaletteDialog({
       >
         <div className="flex items-center justify-between gap-3 border-b border-white/[0.1] px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <Terminal className="size-4 text-rust-bright" />
+            <Terminal className="size-4 text-signal-bright" />
             <h3
               id="slash-palette-title"
-              className="text-[15.5px] font-semibold tracking-[-0.015em] text-cream"
+              className="text-[15.5px] font-semibold tracking-[-0.015em] text-paper"
             >
               {t.palette.title}
             </h3>
-            <span className="font-mono text-[12px] tabular-nums text-cream/55">
-              · {results.length}/{SLASH_COMMANDS.length}
+            <span className="font-mono text-[12px] tabular-nums text-paper/65">
+              {results.length}/{SLASH_COMMANDS.length}
             </span>
           </div>
           <Tooltip title={t.palette.close}>
@@ -94,12 +96,12 @@ export function CommandPaletteDialog({
               aria-label={t.palette.closeAria}
               size="small"
               sx={{
-                color: 'rgba(244, 242, 237, 0.75)',
+                color: 'rgba(241, 242, 238, 0.75)',
                 border: '1px solid rgba(255, 255, 255, 0.12)',
-                borderRadius: '8px',
+                borderRadius: '4px',
                 '&:hover': {
                   bgcolor: 'rgba(255, 255, 255, 0.08)',
-                  color: '#f4f2ed',
+                  color: '#f1f2ee',
                 },
               }}
             >
@@ -108,16 +110,17 @@ export function CommandPaletteDialog({
           </Tooltip>
         </div>
 
-        <div className="space-y-3 border-b border-white/[0.08] bg-[#0d0d0c] px-5 py-3.5">
+        <div className="space-y-3 border-b border-white/[0.08] bg-void px-5 py-3.5">
           <div className="relative flex items-center">
-            <Search className="pointer-events-none absolute start-3 size-4 text-cream/45" />
+            <Search className="pointer-events-none absolute start-3 size-4 text-paper/60" />
             <input
               type="search"
+              name="slash-search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.palette.searchPlaceholder}
               aria-label={t.palette.searchAria}
-              className="h-10 w-full rounded-lg border border-white/[0.12] bg-white/[0.04] ps-9 pe-3 font-mono text-[13px] text-cream placeholder:text-cream/40 focus:border-rust-bright focus:outline-none"
+              className="h-10 w-full rounded-lg border border-white/[0.12] bg-white/[0.04] ps-9 pe-3 font-mono text-[13px] text-paper placeholder:text-paper/60 focus:border-signal-bright focus:outline-none"
             />
           </div>
 
@@ -137,7 +140,7 @@ export function CommandPaletteDialog({
                   onClick={() => setCategory(catId)}
                   className={cn(
                     'relative rounded-md px-2.5 py-1 text-[12px] font-medium whitespace-nowrap transition-colors',
-                    active ? 'text-cream' : 'text-cream/60 hover:text-cream',
+                    active ? 'text-paper' : 'text-paper/60 hover:text-paper',
                   )}
                 >
                   {active && (
@@ -158,7 +161,7 @@ export function CommandPaletteDialog({
 
         <div className="max-h-[52vh] divide-y divide-white/[0.07] overflow-y-auto px-2 py-1">
           {results.length === 0 ? (
-            <div className="px-4 py-10 text-center font-mono text-[13px] text-cream/55">
+            <div className="px-4 py-10 text-center font-mono text-[13px] text-paper/65">
               {t.palette.emptyPrefix}
               {query}
               {t.palette.emptySuffix}
@@ -175,20 +178,20 @@ export function CommandPaletteDialog({
                     <div className="flex flex-wrap items-baseline gap-2">
                       <code
                         dir="ltr"
-                        className="font-mono text-[13px] font-semibold text-rust-bright"
+                        className="font-mono text-[13px] font-semibold text-signal-bright"
                       >
                         {item.command}
                       </code>
                       {item.aliases.length > 0 && (
                         <span
                           dir="ltr"
-                          className="font-mono text-[11.5px] text-cream/45"
+                          className="font-mono text-[12.5px] text-paper/60"
                         >
-                          {item.aliases.join(' · ')}
+                          {item.aliases.join('  ')}
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-[13px] text-cream/80">
+                    <p className="mt-0.5 text-[13px] text-paper/80">
                       {isTr ? item.descTr : item.descEn}
                     </p>
                   </div>
@@ -198,10 +201,10 @@ export function CommandPaletteDialog({
                       type="button"
                       onClick={() => handleCopyCommand(item.command)}
                       aria-label={`${item.command} ${t.palette.copyAriaSuffix}`}
-                      className="grid size-8 shrink-0 place-items-center rounded-md border border-white/[0.1] text-cream/70 transition-colors hover:border-white/25 hover:bg-white/[0.06] hover:text-cream"
+                      className="grid size-8 shrink-0 place-items-center rounded-md border border-white/[0.1] text-paper/70 transition-colors hover:border-white/25 hover:bg-white/[0.06] hover:text-paper"
                     >
                       {isCopied ? (
-                        <Check className="size-3.5 text-rust-bright" />
+                        <Check className="size-3.5 text-signal-bright" />
                       ) : (
                         <Copy className="size-3.5" />
                       )}

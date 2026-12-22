@@ -1,7 +1,7 @@
 import Alert from '@mui/material/Alert'
 import Snackbar from '@mui/material/Snackbar'
 
-/** Kopyalama geri bildirimi: MUI Snackbar + Alert, koyu cam çip görünümü. */
+/** Kopyalama geri bildirimi: MUI Snackbar + Alert, turuncu şerit. */
 export function CopySnackbar({
   open,
   onClose,
@@ -23,16 +23,15 @@ export function CopySnackbar({
         variant="filled"
         icon={false}
         sx={{
-          bgcolor: '#1b1a18',
-          color: '#f3efe6',
-          borderRadius: '999px',
+          bgcolor: '#ff5a14',
+          color: '#101210',
+          borderRadius: '4px',
           px: 2.25,
           py: 0.25,
-          fontSize: 13,
-          fontWeight: 500,
+          fontSize: 15,
+          fontWeight: 600,
           letterSpacing: '-0.01em',
-          boxShadow:
-            '0 18px 40px -16px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.08)',
+          boxShadow: 'none',
           '& .MuiAlert-message': { py: 0.75 },
         }}
       >

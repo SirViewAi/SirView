@@ -2,7 +2,6 @@ import { useEffect, useState, type MouseEvent } from 'react'
 import Drawer from '@mui/material/Drawer'
 import Tooltip from '@mui/material/Tooltip'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
-import { useLenis } from 'lenis/react'
 import { motion } from 'motion/react'
 import { DiscordIcon } from '@/components/DiscordIcon'
 import { Button } from '@/components/ui/button'
@@ -12,11 +11,12 @@ import { isDarkSection, NAV_ORDER } from '@/lib/catalog'
 import { DISCORD_URL, GITHUB_URL } from '@/lib/content'
 import { ScrollTrigger } from '@/lib/gsap'
 import { useI18n } from '@/lib/i18n'
+import { useScrollTo } from '@/lib/useScrollTo'
 import { cn } from '@/lib/utils'
 
 export function SiteNav() {
   const { lang, t, dir } = useI18n()
-  const lenis = useLenis()
+  const scrollTo = useScrollTo()
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeId, setActiveId] = useState('')
   const [darkHeader, setDarkHeader] = useState(false)
@@ -87,45 +87,31 @@ export function SiteNav() {
     if (!href.startsWith('#')) return
     e.preventDefault()
     setMenuOpen(false)
-    if (href === '#top') {
-      if (lenis) {
-        lenis.scrollTo(0, { duration: 1.0 })
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-      }
-      return
-    }
-    const target = document.querySelector<HTMLElement>(href)
-    if (!target) return
-    if (lenis) {
-      lenis.scrollTo(target, { offset: -64, duration: 1.05 })
-    } else {
-      target.scrollIntoView({ behavior: 'smooth' })
-    }
+    scrollTo(href)
   }
 
   return (
     <header
       data-header-theme={darkHeader ? 'dark' : 'light'}
       className={cn(
-        'fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-colors duration-300',
+        'fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300',
         darkHeader
-          ? 'border-white/[0.12] bg-void/86 text-cream'
+          ? 'border-white/15 bg-void text-paper'
           : scrolled
-            ? 'border-ink/[0.16] bg-cream/92 text-ink'
-            : 'border-ink/[0.09] bg-cream/92 text-ink',
+            ? 'border-ink/20 bg-paper text-ink'
+            : 'border-transparent bg-paper text-ink',
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-8 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-3 md:gap-8 px-4 sm:px-6">
         <a
           href="#top"
           aria-label={t.nav.backTop}
           onClick={(e) => scrollToHash(e, '#top')}
-          className="inline-flex shrink-0 items-center whitespace-nowrap transition-opacity hover:opacity-75"
+          className="inline-flex h-11 shrink-0 items-center whitespace-nowrap"
         >
           <Logo
-            className={darkHeader ? 'text-cream' : 'text-ink'}
-            markClassName={darkHeader ? 'text-rust-bright' : 'text-rust'}
+            className={darkHeader ? 'text-paper' : 'text-ink'}
+            markClassName={darkHeader ? 'text-signal-bright' : 'text-signal'}
           />
         </a>
 
@@ -145,8 +131,8 @@ export function SiteNav() {
                   'relative py-1 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors duration-200',
                   darkHeader
                     ? isActive
-                      ? 'text-cream'
-                      : 'text-cream/75 hover:text-cream'
+                      ? 'text-paper'
+                      : 'text-paper/75 hover:text-paper'
                     : isActive
                       ? 'text-ink'
                       : 'text-ink/78 hover:text-ink',
@@ -158,7 +144,7 @@ export function SiteNav() {
                     layoutId="nav-active"
                     className={cn(
                       'absolute inset-x-0 -bottom-0.5 h-[1.5px]',
-                      darkHeader ? 'bg-rust-bright' : 'bg-rust',
+                      darkHeader ? 'bg-signal-bright' : 'bg-signal',
                     )}
                     transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                   />
@@ -176,10 +162,10 @@ export function SiteNav() {
               rel="noopener noreferrer"
               aria-label="Discord"
               className={cn(
-                'grid size-9 place-items-center rounded-lg border transition-colors duration-200',
+                'grid size-10 place-items-center rounded-lg border transition-colors duration-200',
                 darkHeader
-                  ? 'border-white/[0.16] bg-white/[0.06] text-cream/90 hover:border-white/30 hover:bg-white/[0.11] hover:text-cream'
-                  : 'border-ink/14 bg-cream-soft/90 text-ink/85 hover:border-ink/28 hover:bg-white hover:text-ink',
+                  ? 'border-white/[0.16] bg-white/[0.06] text-paper/90 hover:border-white/30 hover:bg-white/[0.11] hover:text-paper'
+                  : 'border-ink/14 bg-paper-soft/90 text-ink/85 hover:border-ink/28 hover:bg-white hover:text-ink',
               )}
             >
               <DiscordIcon className="size-4" />
@@ -190,10 +176,10 @@ export function SiteNav() {
             asChild
             size="sm"
             className={cn(
-              'h-9 rounded-lg px-4 text-[13px] font-semibold whitespace-nowrap transition-colors duration-200',
+              'hidden h-10 rounded-lg px-4 text-[14px] sm:inline-flex font-semibold whitespace-nowrap transition-colors duration-200',
               darkHeader
-                ? 'bg-cream text-ink hover:bg-white'
-                : 'bg-ink text-cream hover:bg-ink/85',
+                ? 'bg-paper text-ink hover:bg-white'
+                : 'bg-ink text-paper hover:bg-signal',
             )}
           >
             <a href="#kur" onClick={(e) => scrollToHash(e, '#kur')}>
@@ -209,8 +195,8 @@ export function SiteNav() {
             className={cn(
               'grid size-10 place-items-center rounded-lg border transition-colors md:hidden',
               darkHeader
-                ? 'border-white/16 bg-white/[0.06] text-cream hover:bg-white/[0.12]'
-                : 'border-ink/15 bg-cream-soft text-ink hover:bg-white',
+                ? 'border-white/16 bg-white/[0.06] text-paper hover:bg-white/[0.12]'
+                : 'border-ink/15 bg-paper-soft text-ink hover:bg-white',
             )}
           >
             <Menu className="size-4.5" />
@@ -234,11 +220,11 @@ export function SiteNav() {
           paper: {
             sx: {
               width: 'min(84vw, 320px)',
-              bgcolor: darkHeader ? '#10100f' : '#f4f2ed',
-              color: darkHeader ? '#f4f2ed' : '#121211',
+              bgcolor: darkHeader ? '#101210' : '#f1f2ee',
+              color: darkHeader ? '#f1f2ee' : '#101210',
               borderInlineStart: darkHeader
                 ? '1px solid rgba(255,255,255,0.12)'
-                : '1px solid rgba(18,18,17,0.12)',
+                : '1px solid rgba(16,18,16,0.12)',
               backgroundImage: 'none',
             },
           },
@@ -248,8 +234,8 @@ export function SiteNav() {
           <div>
             <div className="flex items-center justify-between pb-4">
               <Logo
-                className={darkHeader ? 'text-cream' : 'text-ink'}
-                markClassName={darkHeader ? 'text-rust-bright' : 'text-rust'}
+                className={darkHeader ? 'text-paper' : 'text-ink'}
+                markClassName={darkHeader ? 'text-signal-bright' : 'text-signal'}
               />
               <button
                 type="button"
@@ -258,7 +244,7 @@ export function SiteNav() {
                 className={cn(
                   'grid size-9 place-items-center rounded-lg border transition-colors',
                   darkHeader
-                    ? 'border-white/16 text-cream hover:bg-white/[0.08]'
+                    ? 'border-white/16 text-paper hover:bg-white/[0.08]'
                     : 'border-ink/15 text-ink hover:bg-white',
                 )}
               >
@@ -275,7 +261,7 @@ export function SiteNav() {
                     : 'divide-ink/[0.09] border-ink/[0.09]',
                 )}
               >
-                {navItems.map((item, idx) => {
+                {navItems.map((item) => {
                   const isActive = activeId === item.id
                   return (
                     <li key={item.href}>
@@ -286,22 +272,14 @@ export function SiteNav() {
                           'flex min-h-[52px] items-center justify-between text-[15.5px] font-medium transition-colors',
                           isActive
                             ? darkHeader
-                              ? 'text-rust-bright'
-                              : 'text-rust'
+                              ? 'text-signal-bright'
+                              : 'text-signal'
                             : darkHeader
-                              ? 'text-cream hover:text-rust-bright'
-                              : 'text-ink hover:text-rust',
+                              ? 'text-paper hover:text-signal-bright'
+                              : 'text-ink hover:text-signal',
                         )}
                       >
                         <span>{item.label}</span>
-                        <span
-                          className={cn(
-                            'font-mono text-[11.5px] tabular-nums',
-                            darkHeader ? 'text-cream/45' : 'text-ink/50',
-                          )}
-                        >
-                          0{idx + 1}
-                        </span>
                       </a>
                     </li>
                   )
@@ -315,8 +293,8 @@ export function SiteNav() {
                     className={cn(
                       'flex min-h-[52px] items-center justify-between text-[15.5px] font-medium transition-colors',
                       darkHeader
-                        ? 'text-cream hover:text-rust-bright'
-                        : 'text-ink hover:text-rust',
+                        ? 'text-paper hover:text-signal-bright'
+                        : 'text-ink hover:text-signal',
                     )}
                   >
                     <span>GitHub</span>
@@ -332,8 +310,8 @@ export function SiteNav() {
                     className={cn(
                       'flex min-h-[52px] items-center justify-between text-[15.5px] font-medium transition-colors',
                       darkHeader
-                        ? 'text-cream hover:text-rust-bright'
-                        : 'text-ink hover:text-rust',
+                        ? 'text-paper hover:text-signal-bright'
+                        : 'text-ink hover:text-signal',
                     )}
                   >
                     <span className="inline-flex items-center gap-2">
@@ -353,8 +331,8 @@ export function SiteNav() {
               className={cn(
                 'h-11 w-full rounded-lg text-[14px] font-semibold',
                 darkHeader
-                  ? 'bg-cream text-ink hover:bg-white'
-                  : 'bg-ink text-cream hover:bg-ink/85',
+                  ? 'bg-paper text-ink hover:bg-white'
+                  : 'bg-ink text-paper hover:bg-ink/85',
               )}
             >
               <a href="#kur" onClick={(e) => scrollToHash(e, '#kur')}>

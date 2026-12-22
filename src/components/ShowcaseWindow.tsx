@@ -8,7 +8,6 @@ const MediaLightbox = lazy(() =>
     default: m.MediaLightbox,
   })),
 )
-import { gsap } from '@/lib/gsap'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
@@ -61,35 +60,6 @@ export function ShowcaseWindow({ className }: { className?: string }) {
     return () => io.disconnect()
   }, [])
 
-  useEffect(() => {
-    const wrap = wrapRef.current
-    if (!wrap) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        wrap,
-        { y: 26, scale: 0.974, rotateX: 4 },
-        {
-          y: 0,
-          scale: 1,
-          rotateX: 0,
-          ease: 'none',
-          transformPerspective: 1500,
-          transformOrigin: '50% 25%',
-          scrollTrigger: {
-            trigger: wrap,
-            start: 'top bottom',
-            end: 'top 56%',
-            scrub: 0.5,
-          },
-        },
-      )
-    }, wrap)
-
-    return () => ctx.revert()
-  }, [])
-
   const toggle = () => {
     const video = videoRef.current
     if (!video) return
@@ -108,7 +78,7 @@ export function ShowcaseWindow({ className }: { className?: string }) {
 
   return (
     <div ref={wrapRef} className={cn('relative', className)}>
-      <div className="group relative overflow-hidden rounded-2xl border border-ink/15 bg-[#0b0b0a] shadow-[0_48px_90px_-48px_rgba(18,18,17,0.55)]">
+      <div className="group relative overflow-hidden rounded-lg bg-[#0b0b0a]">
         <video
           ref={videoRef}
           className="block aspect-video w-full object-cover"
@@ -146,7 +116,7 @@ export function ShowcaseWindow({ className }: { className?: string }) {
                 })
               }
               aria-label={expandLabel}
-              className="grid size-9 place-items-center rounded-lg border border-white/15 bg-black/70 text-cream backdrop-blur-md transition duration-150 hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-bright"
+              className="grid size-11 place-items-center rounded-lg border border-white/20 bg-void text-paper sm:size-10 transition duration-150 hover:bg-[#2f3431] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-bright"
             >
               <Maximize2 className="size-3.5" />
             </button>
@@ -157,7 +127,7 @@ export function ShowcaseWindow({ className }: { className?: string }) {
               type="button"
               onClick={toggle}
               aria-label={playing ? t.showcase.pause : t.showcase.play}
-              className="grid size-9 place-items-center rounded-lg border border-white/15 bg-black/70 text-cream backdrop-blur-md transition duration-150 hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-bright"
+              className="grid size-11 place-items-center rounded-lg border border-white/20 bg-void text-paper sm:size-10 transition duration-150 hover:bg-[#2f3431] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-bright"
             >
               {playing ? (
                 <Pause className="size-3.5 fill-current" />
@@ -174,10 +144,7 @@ export function ShowcaseWindow({ className }: { className?: string }) {
         />
       </div>
 
-      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-1 font-mono text-[12px] font-medium tabular-nums text-ink/75">
-        <span>{t.showcase.leftMeta}</span>
-        <span>{t.showcase.rightMeta}</span>
-      </div>
+      <p className="mt-4 text-[15px] text-ink/72">{t.showcase.leftMeta}</p>
 
       {lightbox && (
         <Suspense fallback={null}>

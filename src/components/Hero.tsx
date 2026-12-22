@@ -1,191 +1,141 @@
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { lazy, Suspense, useId, useMemo, useState } from 'react'
 import Tooltip from '@mui/material/Tooltip'
 import { ArrowUpRight, Check, Copy } from 'lucide-react'
-import { useLenis } from 'lenis/react'
-import { motion, useReducedMotion, type Variants } from 'motion/react'
+import { CellStage } from '@/components/CellField'
+import { CellPrompt } from '@/components/CellPrompt'
 import { CopySnackbar } from '@/components/CopySnackbar'
-import { DotWave } from '@/components/DotWave'
-import { OlnozMark } from '@/components/OlnozLogo'
 import { ShowcaseWindow } from '@/components/ShowcaseWindow'
 import { Button } from '@/components/ui/button'
-import { GITHUB_URL, INSTALL_COMMAND, OLNOZ_VERSION } from '@/lib/content'
-import { gsap, SplitText } from '@/lib/gsap'
+import { wordFigure } from '@/lib/cells'
+import { GITHUB_URL, INSTALL_COMMAND } from '@/lib/content'
 import { useI18n } from '@/lib/i18n'
 import { useCopy } from '@/lib/useCopy'
+import { useScrollTo } from '@/lib/useScrollTo'
 
-const container: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.065, delayChildren: 0.03 } },
-}
+const CommandPaletteDialog = lazy(() =>
+  import('@/components/CommandPaletteDialog').then((m) => ({
+    default: m.CommandPaletteDialog,
+  })),
+)
 
-const item: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] },
-  },
+/** Sayfada karşılığı olan Olnoz komutları; diğerleri komut dizininde aranır. */
+const DESTINATIONS: Record<string, string> = {
+  '/orkestrator': '#akis',
+  '/talk': '#ses',
+  '/ses': '#ses',
 }
 
 export function Hero() {
-  const { lang, t } = useI18n()
-  const lenis = useLenis()
-  const reduce = useReducedMotion()
+  const { t, lang } = useI18n()
+  const scrollTo = useScrollTo()
+  const inputId = useId()
   const { copied, copy, dismiss } = useCopy()
-  const headlineRef = useRef<HTMLHeadingElement>(null)
+  const [text, setText] = useState('')
+  const [paletteQuery, setPaletteQuery] = useState<string | null>(null)
 
-  useEffect(() => {
-    const el = headlineRef.current
-    if (!el || reduce) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const word = text.trim() || 'olnoz'
+  const figure = useMemo(() => wordFigure(word, 'top', lang), [word, lang])
 
-    let split: SplitText | null = null
-    const ctx = gsap.context(() => {
-      split = SplitText.create(el, {
-        type: 'words',
-        mask: 'words',
-      })
-      gsap.from(split.words, {
-        yPercent: 105,
-        opacity: 0,
-        duration: 0.72,
-        ease: 'power3.out',
-        stagger: 0.045,
-        clearProps: 'transform,opacity',
-      })
-    }, el)
-
-    return () => {
-      ctx.revert()
-      split?.revert()
+  const run = (command: string) => {
+    if (command === '/clear' || command === '/yeni') {
+      setText('')
+      return
     }
-  }, [lang, reduce])
-
-  const handleExploreClick = (e: MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault()
-    const target = document.getElementById('akis')
-    if (!target) return
-    if (lenis) {
-      lenis.scrollTo(target, { offset: -64, duration: 1.05 })
-    } else {
-      target.scrollIntoView({ behavior: 'smooth' })
-    }
+    const target = DESTINATIONS[command]
+    if (target) scrollTo(target)
+    else setPaletteQuery(command === '/help' ? '' : command)
   }
 
   return (
-    <section
-      id="top"
-      className="relative isolate overflow-hidden bg-cream pt-24 pb-14 sm:pt-28 sm:pb-20 lg:pt-28"
-    >
-      <DotWave
-        variant="hero"
-        className="pointer-events-none absolute inset-0 -z-20 h-full w-full"
-      />
-      {/* Merkez okunabilirlik perdesi: metin bloğunu nokta dalgasından temiz biçimde ayırır */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-[radial-gradient(54%_64%_at_50%_38%,rgba(244,242,237,0.96)_0%,rgba(244,242,237,0.82)_55%,rgba(244,242,237,0)_100%)]"
-      />
-
-      <div className="relative mx-auto max-w-[1280px] px-4 sm:px-6">
-        <motion.div
-          variants={container}
-          initial={reduce ? false : 'hidden'}
-          animate="show"
-          className="mx-auto flex max-w-[860px] flex-col items-center text-center"
+    <section id="top" className="bg-paper pt-24 pb-20 sm:pt-28 sm:pb-28">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+        {/* Fare kısayolu; klavye ve dokunmatik kullanıcılar alttaki istemi kullanır */}
+        <div
+          className="cursor-text"
+          onPointerUp={(e) => {
+            if (e.pointerType === 'mouse') document.getElementById(inputId)?.focus()
+          }}
         >
-          {/* Çıplak, kapsülsüz mimari üst bilgi */}
-          <motion.div
-            variants={item}
-            className="inline-flex flex-wrap items-center justify-center gap-2 text-[13px] font-medium text-ink/78"
-          >
-            <OlnozMark mono className="h-3.5 w-auto shrink-0 text-rust" />
-            <span className="font-semibold text-ink">Olnoz</span>
-            <span aria-hidden="true" className="text-ink/35">
-              /
-            </span>
-            <span className="font-mono text-[12px] font-medium tabular-nums text-rust">
-              {OLNOZ_VERSION}
-            </span>
-            <span aria-hidden="true" className="hidden text-ink/35 sm:inline">
-              ·
-            </span>
-            <span className="hidden sm:inline">{t.hero.eyebrow}</span>
-          </motion.div>
+          <CellStage figure={figure} label={word} className="aspect-[45/11]" />
+        </div>
 
-          <h1
-            key={lang}
-            ref={headlineRef}
-            className="mt-4 text-[clamp(2.25rem,5.8vw,4.5rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance text-ink sm:mt-5"
-          >
-            {t.hero.headline}
-          </h1>
+        <div className="relative z-[2]">
+          <div className="mt-8 sm:mt-10">
+            <CellPrompt id={inputId} value={text} onChange={setText} onCommand={run} />
+          </div>
 
-          <motion.p
-            variants={item}
-            className="mt-4 max-w-[600px] text-[15.5px] leading-[1.6] font-normal text-pretty text-ink/82 sm:text-[17px]"
-          >
-            {t.hero.sub}
-          </motion.p>
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:mt-12 lg:grid-cols-12 lg:gap-10">
+            <h1 className="title-hero text-ink lg:col-span-7">{t.hero.headline}</h1>
 
-          <motion.div
-            variants={item}
-            className="mt-6 flex w-full max-w-[420px] flex-col items-stretch justify-center gap-3 sm:mt-7 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center"
-          >
-            <Tooltip title={t.hero.copyAria}>
-              <motion.button
-                type="button"
-                whileHover={reduce ? undefined : { y: -1 }}
-                whileTap={reduce ? undefined : { scale: 0.985 }}
-                onClick={() => void copy(INSTALL_COMMAND)}
-                aria-label={t.hero.copyAria}
-                className="group inline-flex h-11 w-full items-center justify-between gap-2.5 rounded-lg border border-ink/[0.16] bg-cream-soft/95 pr-2.5 pl-4 font-mono text-[12px] font-medium text-ink shadow-xs transition-colors duration-150 hover:border-ink/30 hover:bg-white sm:w-auto sm:justify-start sm:text-[12.5px]"
-              >
-                <span dir="ltr" className="flex min-w-0 items-center gap-2">
-                  <span className="select-none font-semibold text-rust">$</span>
-                  <span className="truncate whitespace-nowrap">
-                    {INSTALL_COMMAND}
+            <div className="lg:col-span-5">
+              <p className="max-w-[50ch] text-[17px] leading-relaxed text-pretty text-ink/82">
+                {t.hero.sub}
+              </p>
+
+              <Tooltip title={t.hero.copyAria}>
+                <button
+                  type="button"
+                  onClick={() => void copy(INSTALL_COMMAND)}
+                  aria-label={`${t.hero.copyAria}: $ ${INSTALL_COMMAND}`}
+                  className="group mt-6 flex h-12 w-full max-w-[440px] items-center justify-between gap-3 rounded-lg bg-ink pr-3 pl-4 font-mono text-[12.5px] text-paper transition-colors hover:bg-signal"
+                >
+                  <span dir="ltr" className="flex min-w-0 items-center gap-2 font-stretch-[85%]">
+                    <span className="font-bold text-signal-bright select-none group-hover:text-paper">
+                      $
+                    </span>
+                    <span className="truncate">{INSTALL_COMMAND}</span>
                   </span>
-                </span>
-                <span className="ml-1 grid size-7 shrink-0 place-items-center rounded-md text-ink/70 transition-colors group-hover:bg-ink/[0.06] group-hover:text-ink">
                   {copied ? (
-                    <Check className="size-3.5 text-rust" />
+                    <Check className="size-4 shrink-0" />
                   ) : (
-                    <Copy className="size-3.5" />
+                    <Copy className="size-4 shrink-0 opacity-70 group-hover:opacity-100" />
                   )}
-                </span>
-              </motion.button>
-            </Tooltip>
+                </button>
+              </Tooltip>
 
-            <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3">
-              <Button
-                asChild
-                className="h-11 rounded-lg bg-ink px-5 text-[14px] font-semibold whitespace-nowrap text-cream hover:bg-ink/85"
-              >
-                <a href="#akis" onClick={handleExploreClick}>
-                  {t.hero.exploreCta}
+              <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <Button
+                  asChild
+                  variant="outline"
+                  className="h-11 rounded-lg border-ink/30 bg-transparent px-5 text-[15px] font-semibold text-ink hover:border-ink hover:bg-transparent hover:text-ink"
+                >
+                  <a
+                    href="#akis"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      scrollTo('#akis')
+                    }}
+                  >
+                    {t.hero.exploreCta}
+                  </a>
+                </Button>
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-11 items-center gap-1.5 text-[15px] font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-signal"
+                >
+                  {t.hero.github}
+                  <ArrowUpRight className="size-4" />
                 </a>
-              </Button>
-
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-ink/15 bg-cream-soft/90 px-4 text-[14px] font-semibold whitespace-nowrap shrink-0 text-ink transition-colors duration-150 hover:border-ink/30 hover:bg-white sm:border-transparent sm:bg-transparent sm:px-3 sm:text-ink/82 sm:hover:border-transparent sm:hover:bg-transparent sm:hover:text-ink"
-              >
-                {t.hero.github}
-                <ArrowUpRight className="size-4 text-ink/65" />
-              </a>
+              </div>
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
 
-        <div className="mt-9 sm:mt-12 lg:mt-12">
-          <ShowcaseWindow />
+          <ShowcaseWindow className="mt-14 sm:mt-20" />
         </div>
       </div>
 
       <CopySnackbar open={copied} onClose={dismiss} message={t.hero.copiedMsg} />
+      {paletteQuery !== null && (
+        <Suspense fallback={null}>
+          <CommandPaletteDialog
+            open
+            initialQuery={paletteQuery}
+            onClose={() => setPaletteQuery(null)}
+          />
+        </Suspense>
+      )}
     </section>
   )
 }

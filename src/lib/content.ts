@@ -23,7 +23,7 @@ export const FEATURES = [
     num: '002',
     title: 'Sessiz Kabuk',
     tag: 'olnoz v0.4.2-beta',
-    desc: 'Rust ile yazılmış tek ikili: araç çağrıları, onay kapıları, checkpoint ve 28 slash komut. Modeli sen seç, gerisini kabuk halleder.',
+    desc: 'Rust ile yazılmış tek ikili: araç çağrıları, onay kapıları, checkpoint ve slash komutlar. Modeli sen seç, gerisini kabuk halleder.',
   },
   {
     num: '003',

@@ -32,17 +32,16 @@ export function MediaLightbox({
       slotProps={{
         backdrop: {
           sx: {
-            backgroundColor: 'rgba(10, 10, 9, 0.84)',
-            backdropFilter: 'blur(12px)',
+            backgroundColor: 'rgba(11, 13, 12, 0.9)',
           },
         },
         paper: {
           sx: {
-            bgcolor: '#0d0d0c',
-            color: '#f4f2ed',
-            borderRadius: '16px',
+            bgcolor: '#101210',
+            color: '#f1f2ee',
+            borderRadius: '6px',
             border: '1px solid rgba(255, 255, 255, 0.14)',
-            boxShadow: '0 40px 100px -24px rgba(0, 0, 0, 0.85)',
+            boxShadow: 'none',
             overflow: 'hidden',
             backgroundImage: 'none',
           },
@@ -55,12 +54,12 @@ export function MediaLightbox({
             <div className="min-w-0">
               <h3
                 id="media-lightbox-title"
-                className="truncate text-[15px] font-semibold tracking-[-0.015em] text-cream"
+                className="truncate text-[15px] font-semibold tracking-[-0.015em] text-paper"
               >
                 {media.title}
               </h3>
               {media.caption && (
-                <p className="mt-0.5 truncate font-mono text-[12px] text-cream/65">
+                <p className="mt-0.5 truncate font-mono text-[12px] text-paper/65">
                   {media.caption}
                 </p>
               )}
@@ -71,12 +70,12 @@ export function MediaLightbox({
                 aria-label={closeLabel}
                 size="small"
                 sx={{
-                  color: 'rgba(244, 242, 237, 0.8)',
+                  color: 'rgba(241, 242, 238, 0.8)',
                   border: '1px solid rgba(255, 255, 255, 0.14)',
-                  borderRadius: '8px',
+                  borderRadius: '4px',
                   '&:hover': {
                     bgcolor: 'rgba(255, 255, 255, 0.08)',
-                    color: '#f4f2ed',
+                    color: '#f1f2ee',
                   },
                 }}
               >

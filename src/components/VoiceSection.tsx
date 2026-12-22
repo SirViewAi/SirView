@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Tooltip from '@mui/material/Tooltip'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { AcousticCaustics, type VoicePhase } from '@/components/AcousticCaustics'
-import { gsap, SplitText } from '@/lib/gsap'
+import { Mic, MicOff } from 'lucide-react'
+import { CellStage, wakeCells } from '@/components/CellField'
+import { voiceFigure } from '@/lib/cells'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { closeMic, openMic, setVoicePhase, voiceLevel, type VoicePhase } from '@/lib/voice'
 
 /**
  * Olnoz sesli modun iki gözlü yüzü: sol göz uzun, sağ göz kısa.
@@ -12,31 +13,20 @@ import { cn } from '@/lib/utils'
  */
 function OlnozEyes({ phase }: { phase: VoicePhase }) {
   const active = phase === 'listening'
-  const paused = phase === 'paused'
+  const rest = phase === 'paused' ? 'h-[8px] opacity-85' : 'h-[6px] opacity-55'
 
   return (
-    <span
-      aria-hidden="true"
-      className="flex h-[18px] items-end justify-center gap-[4px]"
-    >
+    <span aria-hidden="true" className="flex h-[18px] items-end justify-center gap-[4px]">
       <span
         className={cn(
           'w-[6px] rounded-full bg-white transition-all duration-200',
-          active
-            ? 'olnoz-eye h-[17px]'
-            : paused
-              ? 'h-[8px] opacity-85'
-              : 'h-[6px] opacity-55',
+          active ? 'olnoz-eye h-[17px]' : rest,
         )}
       />
       <span
         className={cn(
           'w-[6px] rounded-full bg-white transition-all duration-200',
-          active
-            ? 'olnoz-eye h-[10px]'
-            : paused
-              ? 'h-[8px] opacity-85'
-              : 'h-[6px] opacity-55',
+          active ? 'olnoz-eye h-[10px]' : rest,
         )}
       />
     </span>
@@ -44,195 +34,134 @@ function OlnozEyes({ phase }: { phase: VoicePhase }) {
 }
 
 export function VoiceSection() {
-  const { lang, t } = useI18n()
-  const reduce = useReducedMotion()
+  const { t } = useI18n()
   const sectionRef = useRef<HTMLElement>(null)
-  const headingRef = useRef<HTMLHeadingElement>(null)
   const [phase, setPhase] = useState<VoicePhase>('listening')
+  const [mic, setMic] = useState<'off' | 'opening' | 'on' | 'error'>('off')
+  const figure = useMemo(() => voiceFigure(voiceLevel), [])
 
+  const stopMic = () => {
+    closeMic()
+    setMic((prev) => (prev === 'on' ? 'off' : prev))
+  }
+
+  const changePhase = (next: VoicePhase) => {
+    if (next !== 'listening') stopMic()
+    setVoicePhase(next)
+    setPhase(next)
+    wakeCells()
+  }
+
+  const toggleMic = async () => {
+    if (mic === 'on') {
+      stopMic()
+      wakeCells()
+      return
+    }
+    setMic('opening')
+    try {
+      await openMic()
+      setMic('on')
+      changePhase('listening')
+    } catch {
+      setMic('error')
+    }
+  }
+
+  // Bölüm ekrandan çıkınca mikrofon açık kalmaz
   useEffect(() => {
     const section = sectionRef.current
-    const heading = headingRef.current
-    if (!section || !heading || reduce) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    let split: SplitText | null = null
-    const ctx = gsap.context(() => {
-      split = SplitText.create(heading, { type: 'words', mask: 'words' })
-      gsap.from(split.words, {
-        yPercent: 100,
-        opacity: 0,
-        duration: 0.72,
-        ease: 'power3.out',
-        stagger: 0.04,
-        clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: section, start: 'top 80%', once: true },
-      })
-    }, section)
-
+    if (!section || mic !== 'on') return
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) stopMic()
+    })
+    io.observe(section)
     return () => {
-      ctx.revert()
-      split?.revert()
+      io.disconnect()
+      closeMic()
     }
-  }, [lang, reduce])
+  }, [mic])
 
-  const toggleMain = () => {
-    setPhase((prev) => (prev === 'listening' ? 'paused' : 'listening'))
-  }
-
-  const handleStopOrStart = () => {
-    setPhase((prev) => (prev === 'stopped' ? 'listening' : 'stopped'))
-  }
-
-  const promptText = t.voice.prompts[phase]
-
-  const listening = phase === 'listening'
+  const toggleLabel = {
+    listening: t.voice.togglePause,
+    paused: t.voice.toggleResume,
+    stopped: t.voice.toggleStart,
+  }[phase]
+  const stopLabel = phase === 'stopped' ? t.voice.startBtn : t.voice.stopBtn
 
   return (
     <section
       id="ses"
       ref={sectionRef}
-      className="relative isolate scroll-mt-16 overflow-hidden bg-void text-cream"
+      data-dark
+      className="scroll-mt-16 overflow-x-clip bg-void py-20 text-paper sm:py-28"
     >
-      {/* Sol hizalı, mimari oranlı bölüm başlığı */}
-      <div className="relative z-10 mx-auto max-w-[1280px] px-4 pt-14 pb-9 sm:px-6 sm:pt-20 sm:pb-12">
-        <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl">
-            <p className="font-mono text-[12px] font-medium text-rust-bright">
-              {t.voice.eyebrow}
-            </p>
-            <h2
-              key={lang}
-              ref={headingRef}
-              className="mt-2.5 text-[clamp(1.9rem,4.4vw,3.45rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-balance text-cream sm:mt-3"
+      <div className="relative z-[2] mx-auto max-w-[1280px] px-4 sm:px-6">
+        <h2 className="title-section">{t.voice.headline}</h2>
+      </div>
+
+      <CellStage figure={figure} className="my-10 h-[160px] sm:my-14 sm:h-[clamp(200px,20vw,384px)]" />
+
+      <div className="relative z-[2] mx-auto grid max-w-[1280px] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12">
+        {/* Gerçek Olnoz sesli kontrol çubuğu */}
+        <div className="flex items-start gap-3 lg:col-span-6">
+          <Tooltip title={toggleLabel}>
+            <button
+              type="button"
+              onClick={() => changePhase(phase === 'listening' ? 'paused' : 'listening')}
+              aria-label={toggleLabel}
+              aria-pressed={phase === 'listening'}
+              className="grid size-[58px] shrink-0 place-items-center rounded-full bg-[#1a1d1b] transition-colors hover:bg-[#2a2e2b]"
             >
-              {t.voice.headline}
-            </h2>
+              <OlnozEyes phase={phase} />
+            </button>
+          </Tooltip>
+
+          <div className="flex h-[58px] min-w-0 flex-1 items-center justify-between gap-3 rounded-full bg-[#1a1d1b] pr-2 pl-6 sm:max-w-[400px]">
+            <span role="status" className="truncate text-[16px] font-medium text-paper">
+              {t.voice.prompts[phase]}
+            </span>
+            <Tooltip title={stopLabel}>
+              <button
+                type="button"
+                onClick={() => changePhase(phase === 'stopped' ? 'listening' : 'stopped')}
+                aria-label={stopLabel}
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-[#2f3431] transition-colors hover:bg-[#444a46]"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn('block size-[11px] bg-paper', phase === 'stopped' && 'rounded-full bg-signal-bright')}
+                />
+              </button>
+            </Tooltip>
           </div>
-          <p className="max-w-md text-[15px] leading-relaxed text-cream/82 md:pb-1">
-            <code className="font-mono text-[13.5px] font-medium text-cream">
+        </div>
+
+        <div className="lg:col-span-6">
+          <p className="max-w-[52ch] text-[17px] leading-relaxed text-pretty text-paper/85">
+            <code className="font-mono text-[15px] font-medium text-signal-bright font-stretch-[85%]">
               {t.voice.subPrefix}
             </code>{' '}
             {t.voice.subBody}
           </p>
-        </div>
-      </div>
 
-      {/* Sarmal sahnesi: ince çizgilerle çerçevelenmiş odak alanı */}
-      <div className="relative border-y border-white/[0.1]">
-        {/* Sarmal tuvali + gerçek Olnoz ses kontrolü */}
-        <div className="relative h-[360px] w-full sm:h-[460px] lg:h-[500px]">
-          <AcousticCaustics
-            phase={phase}
-            className="absolute inset-0 h-full w-full"
-          />
-
-          {/* Kenar sönümleri */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(72%_86%_at_50%_50%,transparent_36%,rgba(10,10,9,0.88)_100%)]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-void to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-void to-transparent"
-          />
-
-          {/* Gerçek Olnoz sesli kontrol çubuğu */}
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 px-4">
-            <div className="flex w-full max-w-[380px] items-center justify-center gap-2.5 sm:w-auto sm:max-w-none sm:gap-3">
-              <Tooltip
-                title={
-                  phase === 'listening'
-                    ? t.voice.togglePause
-                    : phase === 'paused'
-                      ? t.voice.toggleResume
-                      : t.voice.toggleStart
-                }
-              >
-                <button
-                  type="button"
-                  onClick={toggleMain}
-                  aria-label={
-                    phase === 'listening'
-                      ? t.voice.togglePause
-                      : phase === 'paused'
-                        ? t.voice.toggleResume
-                        : t.voice.toggleStart
-                  }
-                  aria-pressed={listening}
-                  className="voice-surface grid size-[52px] shrink-0 place-items-center rounded-full text-white transition duration-150 hover:bg-[#1a1c20]/95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust-bright sm:size-[58px]"
-                >
-                  <OlnozEyes phase={phase} />
-                </button>
-              </Tooltip>
-
-              <div className="voice-surface flex h-[52px] min-w-0 flex-1 items-center justify-between gap-3 rounded-full pr-2 pl-4 sm:h-[58px] sm:flex-none sm:min-w-[400px] sm:pr-2.5 sm:pl-6">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'flex h-[22px] shrink-0 items-center gap-[2.5px]',
-                      !listening && 'eq-idle',
-                    )}
-                  >
-                    {[7, 14, 21, 14, 7].map((bar, i) => (
-                      <span
-                        key={i}
-                        className="eq-bar w-[2px] rounded-full bg-white/95"
-                        style={{ height: bar }}
-                      />
-                    ))}
-                  </span>
-
-                  <span className="flex min-w-0 items-center truncate text-[14.5px] font-medium tracking-[-0.01em] whitespace-nowrap text-[#d0d3da] sm:text-[15.5px]">
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'mr-[3px] inline-block h-[18px] w-[1.5px] shrink-0 rounded-full bg-white transition-opacity',
-                        listening ? 'voice-caret opacity-100' : 'opacity-0',
-                      )}
-                    />
-                    <AnimatePresence mode="wait" initial={false}>
-                      <motion.span
-                        key={phase}
-                        initial={reduce ? false : { opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={reduce ? undefined : { opacity: 0, y: -4 }}
-                        transition={{ duration: 0.18 }}
-                        className="truncate"
-                      >
-                        {promptText}
-                      </motion.span>
-                    </AnimatePresence>
-                  </span>
-                </div>
-
-                <Tooltip
-                  title={phase === 'stopped' ? t.voice.startBtn : t.voice.stopBtn}
-                >
-                  <button
-                    type="button"
-                    onClick={handleStopOrStart}
-                    aria-label={
-                      phase === 'stopped' ? t.voice.startBtn : t.voice.stopBtn
-                    }
-                    className="grid size-[38px] shrink-0 place-items-center rounded-full bg-[#24262b] text-white ring-1 ring-white/[0.18] transition duration-150 hover:bg-[#30333a] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-bright sm:size-[42px]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'block size-[11px] rounded-[2px] bg-white transition-transform duration-150',
-                        phase === 'stopped' && 'scale-90 opacity-65',
-                      )}
-                    />
-                  </button>
-                </Tooltip>
-              </div>
-            </div>
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <button
+              type="button"
+              onClick={() => void toggleMic()}
+              disabled={mic === 'opening'}
+              aria-pressed={mic === 'on'}
+              className={cn(
+                'inline-flex h-11 items-center gap-2 rounded-lg px-5 text-[15px] font-semibold text-ink transition-colors disabled:opacity-60',
+                mic === 'on' ? 'bg-paper hover:bg-white' : 'bg-signal-bright hover:bg-paper',
+              )}
+            >
+              {mic === 'on' ? <MicOff className="size-4" /> : <Mic className="size-4" />}
+              {mic === 'on' ? t.cells.micOff : t.cells.micOn}
+            </button>
+            <span role="status" className="max-w-[40ch] text-[14px] leading-snug text-paper/70">
+              {mic === 'error' ? t.cells.micError : t.cells.micNote}
+            </span>
           </div>
         </div>
       </div>
