@@ -8,9 +8,8 @@ TUI içinde çalışır.
 
 ## Sayfa
 
-Sayfanın tek görsel malzemesi 720 terminal hücresidir: aynı hücreler kaydırdıkça sayfa kenarındaki
-hattan akıp her bölümde yeni bir figüre dönüşür. Kaydırma yalnızca hedefi belirler; hücrelerin hızı
-sınırlıdır.
+Sayfanın tek görsel malzemesi terminal hücresidir: her bölümün figürü ekrana ilk girdiğinde kendi
+yerinde, soldan sağa bir kez basılır.
 
 | Bölüm | Hücre figürü | İçerik |
 | --- | --- | --- |
@@ -55,7 +54,7 @@ src/
 ├── theme.ts                  # MUI teması (kâğıt / sinyal turuncusu / Geist)
 ├── index.css                 # Tailwind v4, tema token'ları, başlık ölçeği
 ├── lib/
-│   ├── cells.ts              # Hücre alfabesi, figürler, yolculuk aralıkları (testli)
+│   ├── cells.ts              # Hücre alfabesi, figürler (testli)
 │   ├── voice.ts              # Örnek konuşma ritmi ve mikrofon spektrumu
 │   ├── i18n.tsx              # 10 dil
 │   ├── catalog.ts            # Slash komutları, atölye ayrıntıları
@@ -71,8 +70,7 @@ src/
 
 - Tüm görseller gerçek Olnoz çalıştırmalarından alınmıştır; sahte ekran görüntüsü yoktur.
   Video, 150×42 PTY oturumunun xterm.js ile yeniden oynatılıp yakalanmasıyla üretilmiştir.
-- Yeni bir figür eklemek için `cells.ts` içinde bir `Figure` üretip `CellStage`'e verin; sıralama
-  ve yolculuk sayfadaki konumdan hesaplanır.
+- Yeni bir figür eklemek için `cells.ts` içinde bir `Figure` üretip `CellStage`'e verin.
 - Tuval yalnızca bir şey değiştiğinde çizer. `prefers-reduced-motion` altında her figür yerinde ve
   durağandır.
 - Model dosya boyutları llama.cpp `tools/quantize/README.md` tablosundan alınmıştır (Llama 3.1 8B).
