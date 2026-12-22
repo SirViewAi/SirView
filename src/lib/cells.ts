@@ -378,19 +378,116 @@ export interface Leg {
 
 /**
  * Sahne merkezlerinden (belge koordinatı) yolculuk aralıklarını çıkarır.
- * Figür, merkezi ekranın %72'si ile %18'i arasındayken yerinde durur.
+ * Figür, merkezi ekranın altına yaklaşırken (%96) kurulmuş olur, üst kenara varınca çözülür.
  */
 export function travelLegs(centers: number[], viewport: number, maxScroll: number): Leg[] {
   const legs: Leg[] = []
+  const hold = Math.min(160, viewport * 0.2)
+  const shortest = viewport * 0.3
   let floor = 48
   for (let k = 0; k < centers.length - 1; k++) {
-    const end = Math.max(
-      floor + 80,
-      Math.min(centers[k + 1] - viewport * 0.72, maxScroll - 4),
-    )
-    const start = Math.max(floor, Math.min(centers[k] - viewport * 0.18, end - viewport * 0.3))
+    // Öncelik duran figürde: bölümler yakınsa sıradaki figür biraz geç kurulur
+    let start = Math.max(floor, centers[k] - hold)
+    let end = Math.max(start + shortest, centers[k + 1] - viewport * 0.96)
+    if (end > maxScroll - 4) {
+      end = Math.max(floor + 80, maxScroll - 4)
+      start = Math.max(floor, Math.min(start, end - shortest))
+    }
     legs.push({ start, end })
     floor = end
   }
   return legs
+}
+
+/** Bir hücrenin iki sahne arasındaki köşeli yolu: yatay, kenar hattı, yatay. */
+export interface Path {
+  ax: number
+  ay: number
+  bx: number
+  by: number
+  lane: number
+}
+
+export function pathLength({ ax, ay, bx, by, lane }: Path): number {
+  return Math.max(1, Math.abs(lane - ax) + Math.abs(by - ay) + Math.abs(bx - lane))
+}
+
+/** Yolun `e` oranındaki nokta; `out` ve `into` hatta giriş ve hattan çıkış ilerlemesidir. */
+export function pointOnPath(path: Path, e: number) {
+  const { ax, ay, bx, by, lane } = path
+  const h1 = Math.abs(lane - ax)
+  const v = Math.abs(by - ay)
+  const h2 = Math.abs(bx - lane)
+  const d = e * pathLength(path)
+  const out = h1 > 0 ? Math.min(1, d / h1) : 1
+  const down = v > 0 ? Math.min(1, Math.max(0, (d - h1) / v)) : 1
+  const into = h2 > 0 ? Math.min(1, Math.max(0, (d - h1 - v) / h2)) : 1
+  return {
+    x: into > 0 ? lane + (bx - lane) * into : ax + (lane - ax) * out,
+    y: ay + (by - ay) * down,
+    out,
+    into,
+  }
+}
+
+export interface Traveler {
+  /** Sahne sırası + o yoldaki oran; tam sayı "sahnede duruyor" demektir. */
+  at: number
+  /** px/sn */
+  speed: number
+}
+
+/**
+ * Hücreyi hedefe hız sınırıyla yaklaştırır. Kaydırma ne kadar hızlı olursa olsun
+ * görünen hareket `maxSpeed`'i aşmaz; ekran dışında kalan yol ise beklenmeden atlanır.
+ * `carry`, sayfanın bu karede aynı yöne kaydığı mesafedir: hücre ona eşlik eder, böylece
+ * hız sınırı sayfaya değil ekrana göre işler.
+ */
+export function travel(
+  cell: Traveler,
+  goal: number,
+  pathAt: (leg: number) => Path,
+  view: { top: number; bottom: number },
+  maxSpeed: number,
+  dt: number,
+  carry = 0,
+) {
+  const forward = goal > cell.at
+  const toward = forward ? Math.min : Math.max
+  const legOf = () => (forward ? Math.floor(cell.at) : Math.ceil(cell.at) - 1)
+
+  // Görünmeyen yolu atla: hücre ekranın kenarındaki hattan devam eder
+  while (cell.at !== goal) {
+    const leg = legOf()
+    const path = pathAt(leg)
+    const { y } = pointOnPath(path, cell.at - leg)
+    const edge = forward ? view.top : view.bottom
+    if (forward ? y >= edge : y <= edge) break
+    const crosses = forward ? path.by > edge : path.ay < edge
+    if (crosses) {
+      const onLane = (Math.abs(path.lane - path.ax) + edge - path.ay) / pathLength(path)
+      cell.at = toward(leg + onLane, goal)
+      break
+    }
+    cell.at = toward(forward ? leg + 1 : leg, goal)
+  }
+
+  if (cell.at === goal) {
+    cell.speed = 0
+    return
+  }
+
+  const leg = legOf()
+  const path = pathAt(leg)
+  const length = pathLength(path)
+  const { out, into } = pointOnPath(path, cell.at - leg)
+  const ride = out === 1 && into === 0 ? carry : Math.min(carry * 0.6, 700 * dt)
+  const remaining = Math.abs(goal - cell.at) * length
+  const wanted = Math.min(maxSpeed, remaining * 4.5 + 30)
+  cell.speed += (wanted - cell.speed) * (1 - Math.exp(-dt * 7))
+  const step = Math.min(remaining, cell.speed * dt + ride) / length
+  cell.at = forward
+    ? Math.min(cell.at + step, leg + 1, goal)
+    : Math.max(cell.at - step, leg, goal)
+  if (Math.abs(goal - cell.at) * length < 0.3) cell.at = goal
 }

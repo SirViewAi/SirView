@@ -8,8 +8,9 @@ TUI içinde çalışır.
 
 ## Sayfa
 
-Sayfanın tek görsel malzemesi 720 terminal hücresidir: aynı hücreler kaydırdıkça sağ kenardaki
-hattan akıp her bölümde yeni bir figüre dönüşür.
+Sayfanın tek görsel malzemesi 720 terminal hücresidir: aynı hücreler kaydırdıkça sayfa kenarındaki
+hattan akıp her bölümde yeni bir figüre dönüşür. Kaydırma yalnızca hedefi belirler; hücrelerin hızı
+sınırlıdır.
 
 | Bölüm | Hücre figürü | İçerik |
 | --- | --- | --- |

@@ -1,5 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
-import { CELL_COUNT, travelLegs, type Cell, type Figure, type Leg } from '@/lib/cells'
+import {
+  CELL_COUNT,
+  pointOnPath,
+  travel,
+  travelLegs,
+  type Cell,
+  type Figure,
+  type Leg,
+  type Path,
+  type Traveler,
+} from '@/lib/cells'
 import { cn } from '@/lib/utils'
 import { micActive } from '@/lib/voice'
 
@@ -105,8 +115,9 @@ const ease = (v: number) => {
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
 /**
- * Aynı 720 hücreyi sahneden sahneye taşır. Yolculuk sağ kenardaki dar hattan geçer;
- * metnin üstünden geçmez. Yalnızca bir şey değiştiğinde kare çizer.
+ * Aynı 720 hücreyi sahneden sahneye taşır. Kaydırma yalnızca hedefi belirler; hücreler
+ * oraya kendi sakin hızlarıyla, sayfa kenarındaki dar hattan akarak gider ve metnin üstünden
+ * geçmez. Yalnızca bir şey değiştiğinde kare çizer.
  */
 export function CellField() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -121,6 +132,7 @@ export function CellField() {
     const coarse = window.matchMedia('(pointer: coarse)').matches
 
     const heat = new Float32Array(CELL_COUNT)
+    const travelers: Traveler[] = Array.from({ length: CELL_COUNT }, () => ({ at: -1, speed: 0 }))
     const live = { s: 0, hot: false }
     const pointer = { x: -1e5, y: -1e5 }
 
@@ -133,7 +145,9 @@ export function CellField() {
     let dpr = 1
     let canvasH = 0
     let docH = 0
-    let busX = 0
+    let busInset = 6
+    /** Her yolculuğun kenar hattı: figürlere yakın olan taraf */
+    let leftLane: boolean[] = []
     let busSize = 5
     let lanes = 3
     let raf = 0
@@ -141,6 +155,7 @@ export function CellField() {
     let urgent = true
     let easing = false
     let born = 0
+    let lastScroll = window.scrollY
 
     const measure = () => {
       const width = root.clientWidth
@@ -165,7 +180,7 @@ export function CellField() {
       const wide = gutter >= 40
       lanes = wide ? 3 : 1
       busSize = wide ? 5 : 3
-      busX = vw - (wide ? Math.min(gutter / 2, 56) : 6)
+      busInset = wide ? Math.min(gutter / 2, 56) : 6
 
       const rootTop = root.getBoundingClientRect().top + scroll
       order = [...stages]
@@ -186,6 +201,10 @@ export function CellField() {
         vh,
         docH - vh,
       )
+      leftLane = legs.map((_, n) => {
+        const middle = (stage: Stage) => stage.left + stage.w / 2
+        return (middle(order[n]) + middle(order[n + 1])) / 2 < vw * 0.44
+      })
       dark = [...root.querySelectorAll<HTMLElement>('[data-dark]')].map((el) => {
         const rect = el.getBoundingClientRect()
         return { top: rect.top + scroll - rootTop, bottom: rect.bottom + scroll - rootTop }
@@ -253,7 +272,8 @@ export function CellField() {
         schedule()
         return
       }
-      const dt = Math.min(0.06, (now - last) / 1000)
+      // Olay saati kare saatinin önüne geçebilir; süre asla negatif olmamalı
+      const dt = Math.min(0.06, Math.max(0, now - last) / 1000)
       const t = now / 1000
       last = now
       urgent = false
@@ -286,47 +306,88 @@ export function CellField() {
 
       let k = 0
       while (k < legs.length && scroll >= legs[k].end) k++
-      const a = order[k]
       const leg = legs[k]
       const p = leg ? clamp01((scroll - leg.start) / (leg.end - leg.start)) : 0
-      const b = p > 0 ? order[k + 1] : undefined
 
-      let moving = advance(a, dt, t)
-      if (b) moving = advance(b, dt, t) || moving
+      let moving = false
       for (const stage of order) {
-        settle(stage, stage === a ? 1 - ease(p / 0.12) : stage === b ? ease((p - 0.9) / 0.1) : 0)
+        const near = stage.top < scroll + vh * 1.5 && stage.top + stage.h > scroll - vh * 0.5
+        const shown = stage.top < scroll + vh && stage.top + stage.h > scroll
+        if ((near || !stage.primed) && advance(stage, dt, t) && shown) moving = true
       }
 
       if (born === 0) born = now
       const age = (now - born) / 1000
       if (age < 1.2) moving = true
 
+      // px/sn: dar ekranda yol çoğunlukla dikey, geniş ekranda yatay uzar
+      const maxSpeed = Math.min(1150, 480 + vw * 0.35)
+      const resting = order.map(() => 0)
+      let traveling = false
+      const scrolled = scroll - lastScroll
+      lastScroll = scroll
+
       for (let i = 0; i < CELL_COUNT; i++) {
         const j = i * 3
         const lead = i / CELL_COUNT
+        const jitter = ((i * 37) % 61) / 60
 
         // Açılış: figür bir kez soldan sağa basılır
         const born01 = age < 1.2 ? clamp01((age - lead * 0.8) / 0.16) : 1
+
+        // Hatta yakın hücreler önce yola çıkar
+        const far = leftLane[k] ? lead : 1 - lead
+        const goal = k + clamp01(p * 1.6 - far * 0.6)
+        const offset = ((i % lanes) - (lanes - 1) / 2) * (busSize + 3)
+        const cell = travelers[i]
+        const pathAt = (n: number): Path => ({
+          ax: order[n].left + order[n].cur[j],
+          ay: order[n].top + order[n].cur[j + 1],
+          bx: order[n + 1].left + order[n + 1].cur[j],
+          by: order[n + 1].top + order[n + 1].cur[j + 1],
+          lane: (leftLane[n] ? busInset : vw - busInset) + offset,
+        })
+
+        if (cell.at < 0) cell.at = goal
+        else if (cell.at !== goal) {
+          // Ekrana giriş noktaları dağılır; hücreler küme değil, akış hâlinde gelir
+          const spread = 30 + vh * (0.26 * far + 0.08 * jitter)
+          const view = { top: scroll - spread, bottom: scroll + vh + spread }
+          const carry = Math.max(0, goal > cell.at ? scrolled : -scrolled)
+          travel(cell, goal, pathAt, view, maxSpeed * (0.8 + 0.4 * jitter), dt, carry)
+          if (cell.at !== goal) traveling = true
+        }
         if (born01 === 0) continue
 
-        let x = a.left + a.cur[j]
-        let y = a.top + a.cur[j + 1]
-        let s = a.cur[j + 2]
-        let isHot = a.hot[i] === 1 || born01 < 1
-
-        if (b) {
-          // Sağ kenara yakın hücreler önce yola çıkar
-          const e = clamp01(p * 1.6 - (1 - lead) * 0.6)
-          if (e > 0) {
-            const out = ease(e / 0.26)
-            const into = ease((e - 0.74) / 0.26)
-            const lane = busX + ((i % lanes) - (lanes - 1) / 2) * (busSize + 3)
-            x = mix(mix(x, lane, out), b.left + b.cur[j], into)
-            y = mix(y, b.top + b.cur[j + 1], ease((e - 0.14) / 0.72))
-            s = mix(mix(s, busSize, out), b.cur[j + 2], into)
-            if (out === 1 && into === 0) y = Math.round(y / (busSize + 3)) * (busSize + 3)
-            isHot = into > 0.5 ? b.hot[i] === 1 : out > 0.5 ? i % 9 === 0 : isHot
-          }
+        const n = Math.floor(cell.at)
+        const e = cell.at - n
+        const from = order[n]
+        let x: number
+        let y: number
+        let s: number
+        let isHot: boolean
+        if (e === 0) {
+          resting[n]++
+          x = from.left + from.cur[j]
+          y = from.top + from.cur[j + 1]
+          s = from.cur[j + 2]
+          isHot = from.hot[i] === 1 || born01 < 1
+        } else {
+          const to = order[n + 1]
+          const point = pointOnPath(pathAt(n), e)
+          x = point.x
+          y = point.y
+          s =
+            point.into > 0
+              ? mix(busSize, to.cur[j + 2], ease(point.into))
+              : mix(from.cur[j + 2], busSize, ease(point.out))
+          if (point.out === 1 && point.into === 0) y = Math.round(y / (busSize + 3)) * (busSize + 3)
+          isHot =
+            point.into > 0.5
+              ? to.hot[i] === 1
+              : point.out > 0.5
+                ? i % 9 === 0
+                : from.hot[i] === 1
         }
 
         // İmleç: yaklaşan hücre ısınır ve kenara çekilir
@@ -351,10 +412,19 @@ export function CellField() {
         paint(x, y, s * born01, isHot, top, heat[i] === 0)
       }
 
+      order.forEach((stage, n) => settle(stage, clamp01((resting[n] / CELL_COUNT - 0.9) / 0.1)))
+
+      // Yolculuk ekran hızında akar
+      if (traveling) urgent = true
       easing = moving
-      const visible = (stage: Stage) =>
-        stage.top < scroll + vh && stage.top + stage.h > scroll && stage.figure.live
-      if (moving || visible(a) || (b && visible(b))) schedule()
+      const looping = order.some(
+        (stage, n) =>
+          stage.figure.live &&
+          resting[n] > 0 &&
+          stage.top < scroll + vh &&
+          stage.top + stage.h > scroll,
+      )
+      if (traveling || moving || looping) schedule()
     }
 
     const schedule = () => {
